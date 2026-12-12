@@ -101,7 +101,7 @@ export function Overview() {
 
       <div className="page">
         <div className="between sectionhead">
-          <h2>Findings in scope</h2>
+          <h2 className="type-pixel">Findings in scope</h2>
           <div className="formactions tight">
             <Link className="textlink" to={`${scanBase(scanId)}/findings`}>
               Open the review board

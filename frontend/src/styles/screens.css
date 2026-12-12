@@ -86,7 +86,7 @@
 }
 .dropzone span {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--type-ui);
 }
 .dropzone:hover,
 .dropzone.over {
@@ -110,11 +110,11 @@
 .field {
   display: grid;
   gap: 8px;
-  font-size: 0.88rem;
+  font-size: var(--type-ui);
 }
 .field small {
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: var(--type-meta);
 }
 .formerror {
   margin-top: 16px;
@@ -150,8 +150,7 @@
   display: block;
   margin-top: 18px;
   color: var(--muted);
-  font-size: 0.8rem;
-  line-height: 1.6;
+  font-size: var(--type-meta);
 }
 
 /* --- progress ---------------------------------------------------------------------------- */
@@ -198,7 +197,7 @@
 .stage small {
   display: block;
   margin-top: 3px;
-  font-size: 0.78rem;
+  font-size: var(--type-meta);
   color: var(--faint);
 }
 .stage.done {
@@ -345,9 +344,11 @@
 .provchart h3 {
   margin: 0;
 }
+.provchart > .between {
+  flex-wrap: wrap;
+}
 .provchart .tabs.compact button {
   padding: 5px 10px;
-  font-size: 0.76rem;
 }
 .provchart .recharts-wrapper {
   margin-top: 10px;
@@ -563,7 +564,8 @@
   padding: 7px 10px;
   border-radius: 7px;
   border: 1px solid var(--edge);
-  font-size: 0.78rem;
+  font-size: var(--type-ui);
+  line-height: var(--leading-ui);
   color: var(--muted);
   transition:
     background-color var(--dur-fast),
@@ -858,7 +860,6 @@ td.review {
 }
 .reviewselect.compact {
   padding: 4px 24px 4px 8px;
-  font-size: 0.74rem;
   background-position: right 7px center;
 }
 .empty,
@@ -1085,7 +1086,7 @@ td.review {
   display: block;
   margin-top: 10px;
   color: var(--faint);
-  font-size: 0.76rem;
+  font-size: var(--type-meta);
 }
 .fix {
   display: flex;
@@ -1122,8 +1123,7 @@ td.review {
 .properties dd p {
   margin-top: 6px;
   color: var(--muted);
-  font-size: 0.84rem;
-  line-height: 1.55;
+  font-size: var(--type-ui);
 }
 .lawcard h2 svg {
   color: var(--violet);
@@ -1239,7 +1239,7 @@ td.review {
 }
 .reporthead p {
   margin-top: 6px;
-  font-size: 0.88rem;
+  font-size: var(--type-ui);
 }
 .summaryrow {
   display: grid;
@@ -1247,7 +1247,7 @@ td.review {
   align-items: center;
   gap: 14px;
   margin: 12px 0;
-  font-size: 0.86rem;
+  font-size: var(--type-ui);
 }
 .summaryrow .track i {
   background: var(--sev, var(--violet));
@@ -1283,8 +1283,6 @@ td.review {
 }
 .reportpage .panel > p.muted {
   margin-top: 10px;
-  line-height: 1.6;
-  font-size: 0.88rem;
 }
 .rulestable td {
   min-width: 90px;
@@ -1298,7 +1296,7 @@ td.review {
   margin: 6px 0 0;
   padding-left: 16px;
   color: var(--faint);
-  font-size: 0.76rem;
+  font-size: var(--type-meta);
   line-height: 1.5;
 }
 .yes {
