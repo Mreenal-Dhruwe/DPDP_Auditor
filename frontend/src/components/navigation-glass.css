@@ -1,0 +1,39 @@
+.nav-glass {
+  position: absolute;
+  inset: 0 auto 0 0;
+  pointer-events: none;
+  border-radius: 16px / 39%;
+}
+
+.nav-lens-surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at center, #090909 48%, #101112 72%, #333638 96%);
+  box-shadow: inset 0 0 0 .6px #dce6ef52, inset -2px -1px 5px #ced8e833;
+}
+
+.nav-lens-surface::before,
+.nav-lens-surface::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  width: 68%;
+  height: 15%;
+  border-radius: 40% / 65%;
+  filter: blur(.4px);
+}
+
+.nav-lens-surface::before {
+  top: 0;
+  background: linear-gradient(178deg, #9aa6af, #798086);
+  transform: perspective(24px) rotateX(28deg);
+}
+
+.nav-lens-surface::after {
+  bottom: 0;
+  background: linear-gradient(175deg, #78838e, #b2b9bc);
+  transform: perspective(24px) rotateX(-28deg);
+}

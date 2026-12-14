@@ -220,6 +220,11 @@ async function spaGo(page, route) {
 
 const EXPIRED = "text=This scan has expired or was not found";
 
+async function workspaceLink(page, name) {
+  await page.getByRole("button", { name: "Open workspace menu" }).click();
+  await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name, exact: true }).click();
+}
+
 async function reviewBoard(browser, zip) {
   console.log("\nReview board: move, navigate, scanner fields unchanged, cleared on reload");
   // tall viewport: the card and the target column both on screen, so nothing scrolls mid-drag
@@ -228,7 +233,7 @@ async function reviewBoard(browser, zip) {
   const scanId = await uiScan(page, zip);
   const report = await (await page.request.get(`${BASE}/api/scan/${scanId}/findings`)).json();
   const card = report.findings[0];
-  await page.click("[aria-label='Workspace'] a[aria-label='Findings']");
+  await workspaceLink(page, "Findings");
   const select = `[aria-label="Review status for ${card.title}"]`;
   await page.waitForSelector(select);
   // keyboard: focus the card's status select and change it
@@ -239,9 +244,9 @@ async function reviewBoard(browser, zip) {
   const column = await page.textContent(`.column:has(h2:has-text('Triaged')) .stack`);
   check(column.includes(card.title), "the card is now in the Triaged column");
   // moving between screens keeps the in-memory review state
-  await page.click("[aria-label='Workspace'] a[aria-label='Overview']");
+  await workspaceLink(page, "Overview");
   await page.waitForSelector("text=Showing");
-  await page.click("[aria-label='Workspace'] a[aria-label='Findings']");
+  await workspaceLink(page, "Findings");
   await page.waitForSelector(select);
   check((await page.inputValue(select)) === "Triaged", "review status survives moving between screens (memory only)");
   const after = await (await page.request.get(`${BASE}/api/scan/${scanId}/findings`)).json();
@@ -293,7 +298,14 @@ async function keyboardAndMotion(browser, scanId) {
   await page.keyboard.press("Tab");
   check((await page.evaluate(() => document.activeElement?.textContent)) === "Skip to content", "the first Tab reaches the skip link");
   await page.keyboard.press("Tab");
-  check((await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))) === "DPDP Auditor home", "then the rail");
+  const dockTrigger = page.getByRole("button", { name: "Open workspace menu" });
+  check(await dockTrigger.evaluate(el => el === document.activeElement), "then the workspace menu trigger");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  check((await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))) === "Home", "the opened menu starts with Home");
+  await page.keyboard.press("Escape");
+  check((await dockTrigger.getAttribute("aria-expanded")) === "false"
+    && await dockTrigger.evaluate(el => el === document.activeElement), "Escape closes the menu and restores trigger focus");
   await motion.close();
 
   const reduced = await browser.newContext({ reducedMotion: "reduce" });
@@ -395,8 +407,9 @@ async function freshSession(browser) {
 
   await page.goto(BASE + "/scan");
   await page.waitForSelector("text=Repository source");
-  check((await page.locator("a[aria-label='Overview'], a[aria-label='Findings'], a[aria-label='Report']").count()) === 0, "with no scan open, the rail has no Overview, Findings or Report link");
-  check((await page.locator(".rail [aria-disabled='true']").count()) === 3, "...they are shown disabled instead");
+  await page.getByRole("button", { name: "Open workspace menu" }).click();
+  check((await page.locator("a[aria-label='Overview'], a[aria-label='Findings'], a[aria-label='Report']").count()) === 0, "with no scan open, the menu has no Overview, Findings or Report link");
+  check((await page.locator(".dock-menu [aria-disabled='true']").count()) === 3, "...they are shown disabled instead");
   check(reportRequests.length === 0, `no report was requested on the landing or scan pages (${reportRequests.join(", ") || "none"})`);
 
   // saved samples live under /samples only
@@ -418,15 +431,15 @@ async function freshSession(browser) {
   await page.waitForSelector("text=Showing");
   const banner = ".samplebanner:has-text('Saved sample, not your scan')";
   check(await page.isVisible(banner), "the overview of a saved sample carries the banner");
-  check((await page.getAttribute("a[aria-label='Findings']", "href")) === "/samples/juice-shop/findings", "the rail follows the /samples/... route");
-  await page.click("a[aria-label='Findings']");
+  check((await page.getAttribute("a[aria-label='Findings']", "href")) === "/samples/juice-shop/findings", "the menu follows the /samples/... route");
+  await workspaceLink(page, "Findings");
   await page.waitForSelector(".finding-card");
   check(await page.isVisible(banner), "the findings board carries the banner");
   await page.click(".cardtitle >> nth=0");
   await page.waitForSelector("dialog.drawer[open]");
   check(await page.isVisible(banner + " >> visible=true") || (await page.locator(".samplebanner").count()) === 1, "the banner stays while a finding is open");
   await page.keyboard.press("Escape");
-  await page.click("a[aria-label='Report']");
+  await workspaceLink(page, "Report");
   await page.waitForSelector("text=Compliance report");
   check(await page.isVisible(banner), "the report page carries the banner");
   check(!(await page.isVisible("text=deleted from the server")), "a saved sample is not described as expiring");
