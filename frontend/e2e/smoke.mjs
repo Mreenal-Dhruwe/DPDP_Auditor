@@ -15,7 +15,7 @@
 // Undo, drawer, cleared on reload), short-lived scans (other visitors, delete token, TTL state,
 // saved samples), a fresh session (landing only, no report requested, saved samples only under
 // /samples with a banner on every screen, no report in the production bundle),
-// keyboard order, the landing intro and reduced motion, and 390 px layouts on every route.
+// keyboard order, landing navigation and reduced motion, and 390 px layouts on every route.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -269,8 +269,8 @@ async function reviewBoard(browser, zip) {
   await page.waitForURL(/\/findings$/, { timeout: 5000 });
   check(!(await page.isVisible("dialog.drawer[open]")), "Escape closes the drawer and returns to the board");
   // memory only: nothing about scans or reviews is written to browser storage
-  const storage = await page.evaluate(() => ({ local: localStorage.length, session: Object.keys(sessionStorage) }));
-  check(storage.local === 0 && storage.session.every((k) => k === "dpdp.brand-intro"), `no review state or scan ids in browser storage (${JSON.stringify(storage)})`);
+  const storage = await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }));
+  check(storage.local === 0 && storage.session === 0, `no review state or scan ids in browser storage (${JSON.stringify(storage)})`);
   // a reload starts empty: the scan is gone and so are the reviews
   await page.reload();
   check(await page.waitForSelector(EXPIRED, { timeout: 8000 }).then(() => true, () => false), "after a reload the same link shows the expired or not-found state");
@@ -279,20 +279,49 @@ async function reviewBoard(browser, zip) {
 }
 
 async function keyboardAndMotion(browser, scanId) {
-  console.log("\nKeyboard, intro and reduced motion");
+  console.log("\nKeyboard, landing navigation and reduced motion");
   const motion = await browser.newContext();
   let page = await motion.newPage();
+  await page.clock.install();
   await page.goto(BASE + "/");
-  const intro = await page.waitForSelector(".brand-intro", { timeout: 3000 }).then(() => true, () => false);
-  check(intro, "the brand intro plays on the first landing visit");
-  await page.keyboard.press("Escape");
-  check((await page.locator(".brand-intro").count()) === 0, "Escape skips the intro");
+  await page.waitForSelector(".floatnav");
+  check((await page.locator(".floatnav img").count()) === 0 && !(await page.locator(".floatnav").innerText()).includes("DPDP Auditor"), "the landing navigation has no logo or wordmark");
+  const nav = await page.getByRole("navigation", { name: "Product" }).boundingBox();
+  const workspace = await page.getByRole("link", { name: "Open workspace" }).boundingBox();
+  check(nav && Math.abs(nav.x + nav.width / 2 - page.viewportSize().width / 2) < 1, "the product navigation is centered");
+  check(nav && workspace && workspace.x > nav.x + nav.width, "the workspace link sits to the right of the product navigation");
+  check((await page.locator(".brand-intro, .landing[inert]").count()) === 0, "the homepage opens directly on the first visit");
+  const entrances = await page.locator(".floatnav, .hero-type text, .hero-copy p, .hero-copy .btn").evaluateAll(elements =>
+    elements.map(el => ({ name: getComputedStyle(el).animationName, delay: parseFloat(getComputedStyle(el).animationDelay) })),
+  );
+  check(entrances.length === 7 && entrances.every((step, i) =>
+    step.name !== "none" && (i === 0 || step.delay > entrances[i - 1].delay)),
+  "navigation, three headline lines, copy and both actions appear in sequence");
   check(await page.isVisible("button[aria-label='Pause landing animations']"), "the marquee has a pause control");
-  await page.click("button[aria-label='Pause landing animations']");
+  await page.evaluate(() => document.fonts.ready);
+  await page.clock.runFor(5100);
+  // Freeze at the crest in the same frame, independent of browser/CI speed.
+  await page.waitForFunction(() => {
+    const tide = document.querySelector(".headline-tide");
+    if (tide.transform.baseVal.getItem(0).matrix.e < 820) return false;
+    document.querySelector("button[aria-label='Pause landing animations']").click();
+    return true;
+  });
   const state = await page.$eval(".capability-track", (el) => getComputedStyle(el).animationPlayState);
   check(state === "paused", "pause stops the marquee");
-  await page.goto(BASE + "/");
-  check((await page.locator(".brand-intro").count()) === 0, "the intro plays once per session");
+  const lettering = page.locator(".hero-lettering");
+  const crest = await lettering.screenshot();
+  await page.clock.runFor(250);
+  check(crest.equals(await lettering.screenshot()), "pause holds the headline fill in place");
+  await page.addStyleTag({ content: ".headline-fill { clip-path: none !important }" });
+  check(crest.equals(await lettering.screenshot()), "at its crest the wave fills the entire headline");
+  await page.locator(".motion-toggle").click();
+  check(await page.locator(".hero-type text").first().evaluate(el => getComputedStyle(el).animationName === "none"),
+    "resuming ambient motion leaves the completed headline entrance in place");
+  await page.locator(".landfoot").scrollIntoViewIfNeeded();
+  await page.waitForSelector(".landfoot[data-arrived]");
+  check(await page.locator(".landfoot span").last().evaluate(el => getComputedStyle(el).animationPlayState === "running"),
+    "scrolling to the footer releases its staggered entrance");
   await page.goto(`${BASE}/scans/${scanId}`);
   await page.waitForSelector("h1");
   await page.keyboard.press("Tab");
@@ -312,8 +341,10 @@ async function keyboardAndMotion(browser, scanId) {
   page = await reduced.newPage();
   await page.goto(BASE + "/");
   await page.waitForSelector("text=From repository to compliance report");
-  check((await page.locator(".brand-intro").count()) === 0, "reduced motion: no intro");
   check(!(await page.isVisible("button[aria-label='Pause landing animations']")), "reduced motion: nothing moves, so no pause control");
+  check(await page.locator(".headline-fill").evaluate(el => getComputedStyle(el).clipPath === "none"), "reduced motion shows the fully filled headline");
+  check(await page.locator("[data-pop], .hero-type text").evaluateAll(els => els.every(el => getComputedStyle(el).animationName === "none")),
+    "reduced motion shows every landing element immediately");
   check((await page.locator(".capability-set").first().isVisible()) && !(await page.locator(".capability-set[aria-hidden]").isVisible()), "reduced motion: one static capability list");
   await reduced.close();
 }

@@ -42,16 +42,14 @@ function useAuroraMotion(
   paused: boolean,
 ) {
   const elapsed = useRef(0);
-  const pausedRef = useRef(paused);
-  useEffect(() => {
-    pausedRef.current = paused;
-  }, [paused]);
 
   useEffect(() => {
     const art = svg.current!;
     const section = hero.current!;
     const outlines = art.querySelector<SVGGElement>(".aurora-strands")!;
     const ribbons = art.querySelector<SVGGElement>(".aurora-ribbons")!;
+    const tide = art.querySelector<SVGPathElement>(".headline-tide")!;
+    const spectrum = art.querySelector<SVGLinearGradientElement>(".headline-spectrum")!;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const pointer = matchMedia("(any-hover: hover) and (any-pointer: fine)");
     const paints = art.querySelectorAll<SVGRadialGradientElement>(".pulse-paint");
@@ -92,7 +90,7 @@ function useAuroraMotion(
         event.pointerType !== "mouse" ||
         !pointer.matches ||
         reduced.matches ||
-        pausedRef.current
+        paused
       )
         return;
       const bounds = section.getBoundingClientRect();
@@ -108,13 +106,15 @@ function useAuroraMotion(
       frame = requestAnimationFrame(tick);
       const dt = lastTime ? Math.min(time - lastTime, 32) : 0;
       lastTime = time;
-      if (pausedRef.current) {
-        center();
-        if (Math.abs(x) + Math.abs(y) < 0.001) return;
-      } else {
-        elapsed.current = (elapsed.current + dt) % loopMs;
-      }
+      elapsed.current = (elapsed.current + dt) % loopMs;
 
+      const progress = elapsed.current / loopMs;
+      // SVG geometry reads can flush pending attribute changes. Sample all
+      // strands before writing any of the frame's transforms or gradients.
+      const positions = pulses.map(({ path, length }, index) => {
+        const phase = (progress + strands[index].offset) % 1;
+        return { phase, point: path.getPointAtLength(phase * length) };
+      });
       const ease = 1 - Math.exp(-dt / 145);
       x += (targetX - x) * ease;
       y += (targetY - y) * ease;
@@ -123,11 +123,13 @@ function useAuroraMotion(
       outlines.setAttribute("transform", `translate(${tx * 6} ${ty * 4})`);
       ribbons.setAttribute("transform", `translate(${tx * 11} ${ty * 7})`);
 
-      const progress = elapsed.current / loopMs;
-      pulses.forEach(({ group, path, length, paint, wash }, index) => {
+      // Carry the curved fill edge beyond both ends of all three lines.
+      const tidePhase = (1 - Math.cos(progress * Math.PI * 2)) / 2;
+      tide.setAttribute("transform", `translate(${35 + 790 * tidePhase} 0)`);
+      spectrum.setAttribute("gradientTransform", `translate(${-230 * tidePhase} 0)`);
+      pulses.forEach(({ group, paint, wash }, index) => {
         const strand = strands[index];
-        const phase = (progress + strand.offset) % 1;
-        const point = path.getPointAtLength(phase * length);
+        const { phase, point } = positions[index];
         // Fade at the path ends and near the navigation and copy.
         const ends = Math.min(clamp(phase / 0.1), clamp((1 - phase) / 0.1));
         const clearOfNav = clamp((point.y - 75) / 54);
@@ -137,10 +139,9 @@ function useAuroraMotion(
         const hue = 215 - 52 * Math.cos(phase * Math.PI * 2 + index * 0.45);
         const color = `hsl(${hue} 94% 76%)`;
         group.setAttribute("opacity", String(intensity));
-        group.setAttribute("stroke-dashoffset", String(0.045 - phase));
+        group.setAttribute("stroke-dashoffset", String(0.09 - phase));
         paint.setAttribute("cx", String(point.x));
         paint.setAttribute("cy", String(point.y));
-        paint.setAttribute("color", color);
         if (strand.light) {
           wash.setAttribute("cx", String(point.x + tx * 6));
           wash.setAttribute("cy", String(point.y + ty * 4));
@@ -161,19 +162,15 @@ function useAuroraMotion(
         x = y = 0;
         outlines.removeAttribute("transform");
         ribbons.removeAttribute("transform");
-      } else {
+      } else if (!paused && visible && !document.hidden) {
         measure();
         frame = requestAnimationFrame(tick);
       }
     }
 
     const sight = new IntersectionObserver(([entry]) => {
-      const wasVisible = visible;
       visible = entry.isIntersecting;
-      if (visible && !wasVisible && !reduced.matches && !frame) {
-        lastTime = 0;
-        frame = requestAnimationFrame(tick);
-      }
+      syncPreference();
     });
     sight.observe(section);
     const resize = new ResizeObserver(measure);
@@ -183,6 +180,7 @@ function useAuroraMotion(
     section.addEventListener("pointercancel", center);
     pointer.addEventListener("change", center);
     reduced.addEventListener("change", syncPreference);
+    document.addEventListener("visibilitychange", syncPreference);
     syncPreference();
     return () => {
       cancelAnimationFrame(frame);
@@ -193,8 +191,9 @@ function useAuroraMotion(
       section.removeEventListener("pointercancel", center);
       pointer.removeEventListener("change", center);
       reduced.removeEventListener("change", syncPreference);
+      document.removeEventListener("visibilitychange", syncPreference);
     };
-  }, [svg, hero]);
+  }, [svg, hero, paused]);
 }
 
 export default function Aurora({
@@ -219,15 +218,9 @@ export default function Aurora({
     >
       <defs>
         <g id={id + "-words"} className="hero-type">
-          <text x="142" y="224">
-            AUDIT
-          </text>
-          <text x="142" y="338">
-            YOUR DATA
-          </text>
-          <text x="142" y="452">
-            FLOWS.
-          </text>
+          <text x="142" y="224">AUDIT</text>
+          <text x="142" y="338">YOUR DATA</text>
+          <text x="142" y="452">FLOWS.</text>
         </g>
         <linearGradient id={id + "-spectrum"} x1="0" y1=".15" x2="1" y2=".6">
           <stop stopColor="#9affaf" />
@@ -236,6 +229,14 @@ export default function Aurora({
           <stop offset=".78" stopColor="#e4d7ff" />
           <stop offset="1" stopColor="white" />
         </linearGradient>
+        <linearGradient
+          id={id + "-headline"}
+          href={`#${id}-spectrum`}
+          className="headline-spectrum"
+          gradientUnits="userSpaceOnUse"
+          x1="142" y1="190" x2="760" y2="300"
+          spreadMethod="reflect"
+        />
         <linearGradient id={id + "-silk"} x2=".8" y2=".96">
           <stop stopColor="#9de7ff" />
           <stop offset=".47" stopColor="#baa9fc" />
@@ -244,6 +245,8 @@ export default function Aurora({
         <clipPath id={id + "-ribbon"}>
           <path d={sweep} />
           <path d="M134 130 Q188 198 236 160 L279 169 Q195 250 230 278 Q265 332 158 349 L134 353Z" />
+          <path className="headline-tide" transform="translate(35 0)"
+            d="M-1200 0 H0 C-72 95 94 132 34 229 S-69 331 0 410 Q62 480 24 535 H-1200Z" />
         </clipPath>
         <pattern
           id={id + "-grain"}
@@ -265,8 +268,8 @@ export default function Aurora({
               className="pulse-paint"
               gradientUnits="userSpaceOnUse"
             >
-              <stop stopColor="currentColor" />
-              <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+              <stop stopColor="white" />
+              <stop offset="1" stopColor="white" stopOpacity="0" />
             </radialGradient>
             <radialGradient
               id={`${id}-wash-${index}`}
@@ -296,8 +299,7 @@ export default function Aurora({
               opacity="0"
               strokeDasharray=".09 .91"
             >
-              <path d={path} pathLength="1" strokeWidth="5" opacity=".16" />
-              <path d={path} pathLength="1" strokeWidth="1.7" />
+              <path d={path} pathLength="1" strokeWidth=".85" />
             </g>
           ))}
         </g>
@@ -314,8 +316,8 @@ export default function Aurora({
           stroke="#929095"
           strokeWidth=".75"
         />
-        <g clipPath={paint("ribbon")}>
-          <use href={`#${id}-words`} fill={paint("spectrum")} />
+        <g className="headline-fill" clipPath={paint("ribbon")}>
+          <use href={`#${id}-words`} fill={paint("headline")} />
           <g className="aurora-light">
             {strands.map(
               ({ light }, index) =>
