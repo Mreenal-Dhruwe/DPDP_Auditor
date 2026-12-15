@@ -10,6 +10,22 @@
   padding-top: 1px;
   background: #020303;
 }
+.landing-flows,
+.landing-flow-pulses {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: .85;
+  pointer-events: none;
+}
+.landing-flow-pulses { height: 0; }
+.landing > :is(section, footer) { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .landing-flow-pulses { display: none; }
+}
 
 .landing :is(.btn, .floatnav nav > a) {
   position: relative;

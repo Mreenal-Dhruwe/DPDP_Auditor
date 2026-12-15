@@ -11,6 +11,7 @@ import { scanBase } from "../lib/paths";
 import { useLastScope } from "../lib/scope";
 import { DISCLAIMER } from "../types/contract";
 import Aurora from "./Aurora";
+import FlowLines from "./FlowLines";
 import "./landing.css";
 
 const capabilities = [
@@ -181,6 +182,7 @@ export function Landing() {
 
   return (
     <main ref={landing} className="landing" data-motion-paused={paused}>
+      <FlowLines paused={paused} />
       <header className="floatnav" data-pop data-arrived="">
         <button
           className="menu icon-btn"
