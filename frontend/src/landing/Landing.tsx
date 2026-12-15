@@ -13,6 +13,7 @@ import { DISCLAIMER } from "../types/contract";
 import Aurora from "./Aurora";
 import FlowLines from "./FlowLines";
 import MetricsBanner from "./MetricsBanner";
+import WorkflowShowcase from "./WorkflowShowcase";
 import "./landing.css";
 
 const capabilities = [
@@ -220,6 +221,7 @@ export function Landing() {
       </section>
       <CapabilityStrip paused={paused} toggle={toggleMotion} />
       <MetricsBanner still={paused || reduced} />
+      <WorkflowShowcase paused={paused || reduced} />
       <footer className="landfoot" data-pop-section>
         <span data-pop>DPDP Auditor · Hackasol 5.0</span>
         <span data-pop>{DISCLAIMER}</span>

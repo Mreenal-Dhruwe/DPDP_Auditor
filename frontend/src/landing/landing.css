@@ -30,11 +30,11 @@
   .landing-flow-pulses { display: none; }
 }
 
-.landing :is(.btn, .floatnav nav > a) {
+.landing :is(.btn, .floatnav nav > a, .workflow-preview button) {
   position: relative;
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .landing[data-motion-paused="false"] :is(.btn:not(.glow-button))::after {
+  .landing[data-motion-paused="false"] :is(.btn:not(.glow-button), .workflow-preview button)::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -44,16 +44,16 @@
     opacity: 0;
     transition: background-position .48s var(--ease-out), opacity .18s;
   }
-  .landing[data-motion-paused="false"] :is(.btn:not(.glow-button)):hover::after {
+  .landing[data-motion-paused="false"] :is(.btn:not(.glow-button), .workflow-preview button):hover::after {
     opacity: 1; background-position: 0 0;
   }
-  .landing[data-motion-paused="false"] :is(.btn:not(.glow-button)):hover {
+  .landing[data-motion-paused="false"] :is(.btn:not(.glow-button), .workflow-preview button):hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 16px -8px #ffffff59;
   }
   .landing[data-motion-paused="false"] .btn.mint:not(.glow-button):hover { box-shadow: 0 7px 20px -8px var(--cta); }
 }
-.landing[data-motion-paused="false"] :is(.btn:not(.glow-button)):active {
+.landing[data-motion-paused="false"] :is(.btn:not(.glow-button), .workflow-preview button):active {
   transform: translateY(0) scale(.985);
 }
 .floatnav {
@@ -432,8 +432,8 @@
   .aurora-ribbons, .aurora-strands {
     animation: artwork-rise 720ms cubic-bezier(.22, .78, .28, 1) 240ms backwards;
   }
-  .pastel > :first-child, .landfoot > :nth-child(2) { --pop-delay: 90ms; }
-  .pastel > :nth-child(2) { --pop-delay: 185ms; }
+  .pastel > :first-child, .landfoot > :nth-child(2), .workflow-heading h2 { --pop-delay: 90ms; }
+  .pastel > :nth-child(2), .workflow-heading p { --pop-delay: 185ms; }
   .pastel > :nth-child(3) { --pop-delay: 280ms; }
   .landing[data-motion-paused="true"] .aurora { animation-play-state: paused; }
   [data-arrived="settled"][data-pop],
