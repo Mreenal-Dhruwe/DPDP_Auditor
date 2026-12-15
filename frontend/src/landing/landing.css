@@ -23,6 +23,9 @@
 }
 .landing-flow-pulses { height: 0; }
 .landing > :is(section, footer) { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .pastel[data-pop-section]:not([data-arrived]) { animation-play-state: paused; }
+}
 @media (prefers-reduced-motion: reduce) {
   .landing-flow-pulses { display: none; }
 }
@@ -258,11 +261,44 @@
   letter-spacing: -0.075em;
   line-height: 1.05;
 }
-.pastel span {
+.pastel-digits {
+  --dial-step: 1.05em;
+  display: inline-flex;
+  height: var(--dial-step);
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+.pastel-slot {
+  width: 1ch;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, black 9%, black 91%, transparent);
+}
+.pastel-slot + .pastel-slot {
+  margin-inline-start: -.075em;
+}
+.pastel-drum {
+  display: grid;
+  grid-auto-rows: var(--dial-step);
+  transform: translateY(calc(-1 * var(--dial-step) * var(--dial-turn, var(--dial-rest))));
+}
+.pastel-caption {
   display: block;
   margin-top: 10px;
-  font-size: 0.85rem;
+  font-size: var(--type-ui);
+  line-height: var(--leading-ui);
   color: #2d3238;
+}
+.pastel-caption-lead {
+  white-space: nowrap;
+}
+.pastel-caption svg {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  margin-inline-end: .35em;
+  vertical-align: -.22em;
+  opacity: calc(.72 + .28 * var(--dial-focus, 1));
+  scale: calc(.86 + .14 * var(--dial-focus, 1));
 }
 .landfoot {
   display: flex;
@@ -350,8 +386,8 @@
   .pastel {
     padding: 24px 6px;
   }
-  .pastel span {
-    font-size: 0.73rem;
+  .pastel-caption {
+    font-size: var(--type-meta);
   }
   .landfoot {
     flex-direction: column;
@@ -396,7 +432,9 @@
   .aurora-ribbons, .aurora-strands {
     animation: artwork-rise 720ms cubic-bezier(.22, .78, .28, 1) 240ms backwards;
   }
-  .landfoot > :nth-child(2) { --pop-delay: 90ms; }
+  .pastel > :first-child, .landfoot > :nth-child(2) { --pop-delay: 90ms; }
+  .pastel > :nth-child(2) { --pop-delay: 185ms; }
+  .pastel > :nth-child(3) { --pop-delay: 280ms; }
   .landing[data-motion-paused="true"] .aurora { animation-play-state: paused; }
   [data-arrived="settled"][data-pop],
   [data-arrived="settled"] :is([data-pop], .hero-type text, .aurora-ribbons, .aurora-strands) {

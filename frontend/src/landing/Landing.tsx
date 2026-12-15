@@ -12,6 +12,7 @@ import { useLastScope } from "../lib/scope";
 import { DISCLAIMER } from "../types/contract";
 import Aurora from "./Aurora";
 import FlowLines from "./FlowLines";
+import MetricsBanner from "./MetricsBanner";
 import "./landing.css";
 
 const capabilities = [
@@ -148,6 +149,7 @@ export function Landing() {
   const [paused, setPaused] = useState(false);
   const hero = useRef<HTMLElement>(null);
   const landing = useRef<HTMLElement>(null);
+  const reduced = usePrefersReducedMotion();
   const last = useLastScope(); // a scan this tab started; none on a fresh visit
 
   useEffect(() => {
@@ -217,18 +219,7 @@ export function Landing() {
         </div>
       </section>
       <CapabilityStrip paused={paused} toggle={toggleMotion} />
-      <section className="pastel" aria-label="What every scan covers">
-        {[
-          ["28", "DPDP rules checked on every scan"],
-          ["3", "Evidence scopes: line, file, project"],
-          ["0", "Lines of your code executed"],
-        ].map(([value, label]) => (
-          <div key={label}>
-            <strong>{value}</strong>
-            <span>{label}</span>
-          </div>
-        ))}
-      </section>
+      <MetricsBanner still={paused || reduced} />
       <footer className="landfoot" data-pop-section>
         <span data-pop>DPDP Auditor · Hackasol 5.0</span>
         <span data-pop>{DISCLAIMER}</span>
