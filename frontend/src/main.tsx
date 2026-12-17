@@ -8,7 +8,7 @@ import { Heading, PageSkeleton } from "./components/ui";
 import { Landing } from "./landing/Landing";
 import { SamplesIndex } from "./pages/Samples";
 import { installLeaveCleanup } from "./lib/session";
-import { NewScan, ScanProgress } from "./pages/Scan";
+import { NewScan } from "./pages/Scan";
 import { ScanLayout } from "./pages/ScanLayout";
 import "./index.css";
 
@@ -33,7 +33,7 @@ const router = createBrowserRouter([
     element: <Shell />,
     children: [
       { path: "/scan", element: <NewScan /> },
-      { path: "/scans/:scanId/progress", element: <ScanProgress /> },
+      { path: "/scans/:scanId/progress", element: <NewScan /> },
       { path: "/scans/:scanId", element: <ScanLayout />, children: reportScreens },
       { path: "/samples", element: <SamplesIndex /> },
       { path: "/samples/:name", element: <ScanLayout />, children: reportScreens },

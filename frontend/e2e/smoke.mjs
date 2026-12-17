@@ -67,8 +67,8 @@ async function scanAndCheck(page, start, label, timeoutMs) {
   console.log(`\n${label}`);
   await page.goto(BASE + "/scan");
   await start(page);
-  await page.waitForURL(/\/scans\/[^/]+\/progress$/, { timeout: 15000 });
-  check(true, "progress view opened");
+  await page.waitForSelector(".scanform .scan-console", { timeout: 15000 });
+  check(new URL(page.url()).pathname === "/scan", "scan starts inside the source box");
   await page.waitForURL(/\/scans\/[0-9a-f]{32}$/, { timeout: timeoutMs });
   const scanId = page.url().split("/").pop();
   check(true, `scan finished, dashboard opened (${scanId.slice(0, 8)}…)`);
@@ -190,12 +190,12 @@ async function failedScan(browser, work) {
   await page.goto(BASE + "/scan");
   await page.setInputFiles("[data-testid=zip-input]", evil);
   await page.click("button[type=submit]");
-  await page.waitForURL(/\/progress$/, { timeout: 15000 });
+  await page.waitForSelector(".scanform .scan-console", { timeout: 15000 });
   const alert = await page.waitForSelector("[role=alert]:has-text('The scan failed')", { timeout: 30000 }).then(() => true, () => false);
-  check(alert, "progress view reports the failure");
+  check(alert, "scanner box reports the failure");
   check(await page.isVisible("text=unsafe path"), "the server's reason is shown (unsafe path)");
-  check(await page.isVisible(".stage.failed"), "the failing stage is marked");
-  check(await page.isVisible("a:has-text('Start a new scan')"), "a way to start again is offered");
+  check(await page.isVisible(".scan-console-error"), "the terminal shows its error state");
+  check(await page.isVisible("button:has-text('Start a new scan')"), "a way to start again is offered");
   await page.close();
 }
 
@@ -540,7 +540,8 @@ try {
     const { report: juice } = await scanAndCheck(
       page,
       async (p) => {
-        await p.click("text=Use OWASP Juice Shop");
+        await p.getByRole("button", { name: "Git URL" }).click();
+        await p.getByLabel(/^Repository URL/).fill(GIT_URL);
         await p.click("button[type=submit]");
       },
       `Git URL: ${GIT_URL}`,

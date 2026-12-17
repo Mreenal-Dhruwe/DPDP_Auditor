@@ -578,15 +578,6 @@ td small {
   }
 }
 
-.spin {
-  animation: spin 1.1s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @keyframes loading-spin {
   to { transform: rotate(360deg); }
 }

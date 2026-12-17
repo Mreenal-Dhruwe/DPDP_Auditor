@@ -42,6 +42,7 @@
 }
 .scanform .tabs {
   display: flex;
+  flex-wrap: wrap;
   margin: 20px 0;
 }
 .scanform .tabs button {
@@ -125,22 +126,20 @@
 .scaninfo h2 {
   margin-bottom: 8px;
 }
-.scaninfo > div {
+.scan-step {
   display: flex;
   gap: 18px;
   padding: 14px 0;
   border-bottom: 1px solid #2a2b30;
-  font-size: 0.88rem;
 }
-.scaninfo > div span {
+.scan-step span {
   font: 12px/1.6 var(--font-mono);
   color: var(--violet);
 }
-.scaninfo > div p {
+.scan-step p {
   color: var(--muted);
-  line-height: 1.55;
 }
-.scaninfo > div strong {
+.scan-step strong {
   display: block;
   color: var(--text);
   font-weight: 600;
@@ -163,9 +162,10 @@
   height: 6px;
 }
 .track.progress i {
-  background: linear-gradient(90deg, var(--mint), var(--blue) 60%, var(--violet));
+  background: linear-gradient(90deg, #29dfe5, #8cb1fa 55%, #d4a0f7);
   transition: transform 600ms var(--ease-out);
 }
+.track.progress.failed,
 .track.progress.failed i {
   background: #6b3b38;
 }
@@ -207,7 +207,7 @@
   color: var(--mint);
 }
 .stage.active {
-  color: var(--mint);
+  color: #8ee6f4;
 }
 .stage.failed {
   color: var(--danger);
@@ -223,7 +223,7 @@
 @media (max-width: 760px) {
   .scan-grid,
   .skeleton-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .dropzone {
     min-height: 170px;
@@ -1347,37 +1347,6 @@ tr:target {
 .samplelist p {
   margin: 8px 0 12px;
   color: var(--muted);
-  font-size: 0.82rem;
-  line-height: 1.55;
-}
-.samplelist ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 8px;
-}
-.samplelist a {
-  display: block;
-  padding: 10px 12px;
-  border: 1px solid var(--edge);
-  border-radius: 9px;
-  background: #15161a;
-  transition:
-    border-color var(--dur-fast),
-    background-color var(--dur-fast);
-}
-.samplelist a:hover {
-  border-color: #5a5b66;
-  background: #1a1b20;
-}
-.samplelist strong {
-  display: block;
-  font-size: 0.9rem;
-}
-.samplelist small {
-  color: var(--faint);
-  font-size: 0.76rem;
 }
 .expiry {
   display: inline-block;
