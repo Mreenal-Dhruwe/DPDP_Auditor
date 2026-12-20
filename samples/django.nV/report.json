@@ -1,0 +1,449 @@
+{
+  "tool": "DPDP Compliance Auditor",
+  "tool_version": "0.1.0",
+  "rules_version": "0.1.0",
+  "target": "django.nV",
+  "generated_at": "2026-12-04T20:00:00.643902Z",
+  "files_scanned": 190,
+  "coverage": {
+    "files_by_kind": {
+      "other": 57,
+      "templates": 51,
+      "python": 50,
+      "javascript": 27,
+      "config": 5
+    },
+    "rules_checked": [
+      "DPDP-NOT-001",
+      "DPDP-CON-001",
+      "DPDP-CON-002",
+      "DPDP-CON-003",
+      "DPDP-CON-004",
+      "DPDP-CON-005",
+      "DPDP-CON-006",
+      "DPDP-SEC-001",
+      "DPDP-SEC-002",
+      "DPDP-SEC-003",
+      "DPDP-SEC-004",
+      "DPDP-SEC-005",
+      "DPDP-SEC-006",
+      "DPDP-SEC-007",
+      "DPDP-SEC-008",
+      "DPDP-SEC-009",
+      "DPDP-SEC-010",
+      "DPDP-TP-001",
+      "DPDP-TP-002",
+      "DPDP-BR-001",
+      "DPDP-RET-001",
+      "DPDP-RET-002",
+      "DPDP-RET-003",
+      "DPDP-CH-001",
+      "DPDP-CH-002",
+      "DPDP-RT-001",
+      "DPDP-RT-002",
+      "DPDP-RT-003"
+    ],
+    "rules_not_checked": []
+  },
+  "disclaimer": "Legal mapping is indicative, not legal advice. Code scanning cannot see contracts, privacy policies or offline processes.",
+  "summary": {
+    "total": 9,
+    "by_severity": {
+      "critical": 1,
+      "high": 1,
+      "medium": 7,
+      "low": 0,
+      "info": 0
+    },
+    "by_category": {
+      "Security": 7,
+      "Notice": 2
+    },
+    "by_provision": {
+      "s.8(5)": 7,
+      "Rule 6(1)(b)": 7,
+      "s.5(1)": 2,
+      "Rule 3(b)": 2,
+      "Rule 6(1)(g)": 1
+    }
+  },
+  "findings": [
+    {
+      "id": "b5b63a6511b0",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "taskManager/settings.py",
+      "line": 24,
+      "evidence": "SECRET_KEY = '0yxz********' [literal value for SECRET_KEY]",
+      "context": {
+        "start_line": 21,
+        "lines": [
+          "# See https://docs.djangoproject.com/en/1.7/howto/deployment/checklist/",
+          "",
+          "# SECURITY WARNING: keep the secret key used in production secret!",
+          "SECRET_KEY = '0yxz********'",
+          "",
+          "# A5: Security Misconfiguration",
+          "# SECURITY WARNING: don't run with debug turned on in production!"
+        ]
+      },
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "28ab58beee97",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "line",
+      "file": "taskManager/settings.py",
+      "line": 28,
+      "evidence": "DEBUG = True [debug mode switched on]",
+      "context": {
+        "start_line": 25,
+        "lines": [
+          "",
+          "# A5: Security Misconfiguration",
+          "# SECURITY WARNING: don't run with debug turned on in production!",
+          "DEBUG = True",
+          "TEMPLATE_DEBUG = True",
+          "",
+          "ALLOWED_HOSTS = []"
+        ]
+      },
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "e999715284f3",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "fixtures/users.json",
+      "line": 9,
+      "evidence": "\"password\": \"md5$********\", [literal value for password]",
+      "context": {
+        "start_line": 6,
+        "lines": [
+          "      \"first_name\" : \"\",",
+          "      \"last_name\" : \"\",",
+          "      \"username\" : \"admin\",",
+          "      \"password\": \"md5$********\",",
+          "      \"is_superuser\" : true,",
+          "      \"email\" : \"a********\",",
+          "      \"is_staff\" : true,"
+        ]
+      },
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "medium",
+      "severity_reason": "Found in a development or test file: lowered to medium, critical if the same value is used in production. (rule default: critical) Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "62841395e4f7",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "fixtures/users.json",
+      "line": 23,
+      "evidence": "\"password\": \"md5$********\", [literal value for password]",
+      "context": {
+        "start_line": 20,
+        "lines": [
+          "      \"first_name\" : \"S********\",",
+          "      \"last_name\" : \"L********\",",
+          "      \"username\" : \"seth\",",
+          "      \"password\": \"md5$********\",",
+          "      \"is_superuser\" : true,",
+          "      \"email\" : \"s********\",",
+          "      \"is_staff\" : true,"
+        ]
+      },
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "medium",
+      "severity_reason": "Found in a development or test file: lowered to medium, critical if the same value is used in production. (rule default: critical) Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "d7dc98e1e9a9",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "fixtures/users.json",
+      "line": 37,
+      "evidence": "\"password\": \"md5$********\", [literal value for password]",
+      "context": {
+        "start_line": 34,
+        "lines": [
+          "      \"first_name\" : \"C********\",",
+          "      \"last_name\" : \"Z********\",",
+          "      \"username\" : \"chris\",",
+          "      \"password\": \"md5$********\",",
+          "      \"is_superuser\" : false,",
+          "      \"email\" : \"c********\",",
+          "      \"is_staff\" : true,"
+        ]
+      },
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "medium",
+      "severity_reason": "Found in a development or test file: lowered to medium, critical if the same value is used in production. (rule default: critical) Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "9ae1ead1bd77",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "fixtures/users.json",
+      "line": 51,
+      "evidence": "\"password\": \"md5$********\", [literal value for password]",
+      "context": {
+        "start_line": 48,
+        "lines": [
+          "      \"first_name\" : \"K********\",",
+          "      \"last_name\" : \"J********\",",
+          "      \"username\" : \"ken\",",
+          "      \"password\": \"md5$********\",",
+          "      \"is_superuser\" : false,",
+          "      \"email\" : \"k********\",",
+          "      \"is_staff\" : true,"
+        ]
+      },
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "medium",
+      "severity_reason": "Found in a development or test file: lowered to medium, critical if the same value is used in production. (rule default: critical) Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "caa340b6bdc5",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "fixtures/users.json",
+      "line": 65,
+      "evidence": "\"password\": \"md5$********\", [literal value for password]",
+      "context": {
+        "start_line": 62,
+        "lines": [
+          "      \"first_name\" : \"D********\",",
+          "      \"last_name\" : \"M********\",",
+          "      \"username\" : \"dade\",",
+          "      \"password\": \"md5$********\",",
+          "      \"is_superuser\" : false,",
+          "      \"email\" : \"d********\",",
+          "      \"is_staff\" : false,"
+        ]
+      },
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "medium",
+      "severity_reason": "Found in a development or test file: lowered to medium, critical if the same value is used in production. (rule default: critical) Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "beb8f3ec0cd7",
+      "rule_id": "DPDP-NOT-001",
+      "title": "Personal data collected without a notice of data and purpose",
+      "category": "Notice",
+      "scope": "line",
+      "file": "taskManager/templates/taskManager/profile.html",
+      "line": 13,
+      "evidence": "<form method=\"post\" role=\"form\" action=\"/taskManager/profile/{{user.id}}\" enctype=\"multipart/form-data\"> [the form asks for email, full_name but the page shows no notice of what is collected and why; verify manually: the notice may be in a modal or an earlier step]",
+      "context": {
+        "start_line": 10,
+        "lines": [
+          "         \t\t{% include 'taskManager/messages.html'%}",
+          "                <header class=\"panel-heading\">Edit Profile ({{user.username}})</header>",
+          "                <div class=\"panel-body\">",
+          "                    <form method=\"post\" role=\"form\" action=\"/taskManager/profile/{{user.id}}\" enctype=\"multipart/form-data\">",
+          "                        <div class=\"form-group col-lg-7 col-sm-7\">",
+          "                            <label>Username</label>",
+          "                            <input name=\"username\" class=\"form-control\" value =\"{{user.username}}\">"
+        ]
+      },
+      "pii": [
+        "email",
+        "full_name"
+      ],
+      "confidence": "low",
+      "law": {
+        "act": [
+          "s.5(1)"
+        ],
+        "rules": [
+          "Rule 3(b)"
+        ],
+        "requirement": "Notice must give an itemised description of the personal data and the specified purpose."
+      },
+      "penalty": {
+        "schedule_item": 7,
+        "provision": "any other provision of the Act or Rules",
+        "cap": "Rs 50 crore"
+      },
+      "severity": "medium",
+      "severity_reason": "Notice is a precondition for valid consent; impact is on transparency, not direct exposure.",
+      "fix": "Show an itemised notice (data fields + purpose) before or with the consent request."
+    },
+    {
+      "id": "46bbf25fad3b",
+      "rule_id": "DPDP-NOT-001",
+      "title": "Personal data collected without a notice of data and purpose",
+      "category": "Notice",
+      "scope": "line",
+      "file": "taskManager/templates/taskManager/register.html",
+      "line": 13,
+      "evidence": "<form method=\"post\" role=\"form\" action=\"/taskManager/register/\" enctype=\"multipart/form-data\"> [the form asks for email, full_name, password but the page shows no notice of what is collected and why; verify manually: the notice may be in a modal or an earlier step]",
+      "context": {
+        "start_line": 10,
+        "lines": [
+          "          <div class=\"col-lg-7 col-sm-7 address\">",
+          "               <h4>Registration</h4>",
+          "               <div class=\"contact-form\">",
+          "                   <form method=\"post\" role=\"form\" action=\"/taskManager/register/\" enctype=\"multipart/form-data\">",
+          "                      {% csrf_token %}",
+          "                     <div class=\"form-group\">",
+          "                      <!-- {{ user_form }} -->"
+        ]
+      },
+      "pii": [
+        "email",
+        "full_name",
+        "password"
+      ],
+      "confidence": "low",
+      "law": {
+        "act": [
+          "s.5(1)"
+        ],
+        "rules": [
+          "Rule 3(b)"
+        ],
+        "requirement": "Notice must give an itemised description of the personal data and the specified purpose."
+      },
+      "penalty": {
+        "schedule_item": 7,
+        "provision": "any other provision of the Act or Rules",
+        "cap": "Rs 50 crore"
+      },
+      "severity": "medium",
+      "severity_reason": "Notice is a precondition for valid consent; impact is on transparency, not direct exposure.",
+      "fix": "Show an itemised notice (data fields + purpose) before or with the consent request."
+    }
+  ]
+}
