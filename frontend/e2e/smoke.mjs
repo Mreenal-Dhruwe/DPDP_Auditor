@@ -91,11 +91,24 @@ async function scanAndCheck(page, start, label, timeoutMs) {
     const sevLabel = first.severity[0].toUpperCase() + first.severity.slice(1);
     await page.click(`[aria-label=Severity] button:has-text('${sevLabel}')`);
     check(page.url().includes(`sev=${first.severity}`), "severity filter is kept in the URL");
-    await page.click("tbody tr >> nth=0 >> a");
-    await page.waitForURL(/\/findings\//);
-    check(page.url().includes(first.id), `detail of ${first.rule_id} opened`);
-    const titled = await page.waitForSelector(`h1:has-text("${first.title}")`, { timeout: 10000 }).then(() => true, () => false);
-    check(titled, "detail title shown"); // the detail screen is a lazily loaded chunk
+    const matches = report.findings.filter(f => f.severity === first.severity);
+    await page.waitForSelector(`[aria-label=Severity] button.sev-${first.severity}[aria-pressed=true]`);
+    check(await page.locator(".audit-dot").count() === matches.length, "each matching finding has a map dot");
+    await page.locator(".audit-dot").first().click();
+    check(await page.isVisible(".audit-preview") && await page.isVisible(".audit-rule-toggle[aria-expanded=true]"),
+      "a dot opens the map preview and its matching rule");
+    await page.click(".audit-preview-tools > button");
+    await page.waitForSelector(".audit-detail");
+    await page.keyboard.press("Escape");
+    await page.waitForSelector(".audit-preview");
+    check(await page.isVisible(".audit-dot[aria-pressed=true]"), "closing details preserves the selected dot");
+    await page.getByRole("button", { name: "List", exact: true }).click();
+    await page.locator("tbody .rowtitle").first().click();
+    await page.waitForSelector(".audit-detail");
+    const detail = new URL(page.url());
+    check(detail.pathname === `/scans/${scanId}` && detail.searchParams.get("finding") === first.id,
+      `detail of ${first.rule_id} opened in Overview`);
+    check(await page.textContent("#audit-detail-title") === first.title, "detail title shown");
     check(await page.isVisible("text=Maximum penalty"), "law card shown");
     if (first.context) check((await page.locator("[aria-current=true]").count()) === 1, "flagged line highlighted");
 
@@ -124,9 +137,11 @@ async function scanAndCheck(page, start, label, timeoutMs) {
       check(bytes.subarray(0, 5).toString() === "%PDF-" && bytes.length > 5000,
         `export pdf -> ${download.suggestedFilename()} (${Math.round(bytes.length / 1024)} KB, valid PDF header)`);
     }
-    await page.click("text=all findings");
-    await page.waitForURL(/\/scans\/[0-9a-f]{32}\?sev=/);
-    check(true, "back link returns to the filtered dashboard");
+    await page.click("text=Back to list");
+    await page.waitForSelector("tbody .rowtitle");
+    const returned = new URL(page.url()).searchParams;
+    check(returned.get("view") === "list" && returned.get("sev") === first.severity && !returned.has("finding"),
+      "back returns to the filtered list");
   }
   return { scanId, report };
 }
