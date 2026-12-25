@@ -20,46 +20,47 @@ export function FindingInspector({ findings, index, onChange, onClose }: {
   const { scanId, report } = useScan();
   const dialog = useRef<HTMLDialogElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
-  const opener = useRef<Element | null>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
-  const [lastFinding, setLastFinding] = useState<Finding>();
+  const [last, setLast] = useState<{ finding: Finding; index: number }>();
   const current = findings[index];
-  // Preserve the content through the dialog's closing transition.
-  if (current && lastFinding !== current) setLastFinding(current);
+  // Keep the last page intact until the native dialog finishes fading out.
+  if (current && current !== last?.finding) setLast({ finding: current, index });
 
   useLayoutEffect(() => {
     const element = dialog.current;
     if (!element) return;
     if (current) {
       if (!element.open) {
-        opener.current = document.activeElement;
         element.showModal();
         closeButton.current?.focus({ preventScroll: true });
       }
       viewport.current?.scrollTo(0, 0);
     } else if (element.open) {
       element.close();
-      const previous = opener.current;
-      if (previous instanceof HTMLElement || previous instanceof SVGElement) {
-        previous.focus({ preventScroll: true });
-      }
     }
   }, [current]);
 
-  const f = current ?? lastFinding;
+  const f = current ?? last?.finding;
+  const page = current ? index : last?.index ?? -1;
+  function dismiss() {
+    if (!dialog.current?.open) return;
+    // Start the transition immediately, even when history traversal is asynchronous.
+    dialog.current.close();
+    onClose();
+  }
   return (
     <dialog ref={dialog} className="audit-inspector" aria-labelledby="audit-detail-title"
-      onCancel={event => { event.preventDefault(); onClose(); }}
-      onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
+      onCancel={event => { event.preventDefault(); dismiss(); }}
+      onClick={event => { if (event.target === event.currentTarget) dismiss(); }}>
       <ToastProvider>
         <div className="audit-dialog-frame">
           <header className="between audit-detail-tools">
             <div className="audit-pager tabular">
-              <button className="icon-btn" aria-label="Previous finding" disabled={index <= 0} onClick={() => onChange(findings[index - 1])}><ChevronLeft /></button>
-              {f ? Math.max(1, index + 1) : 0} of {findings.length}
-              <button className="icon-btn" aria-label="Next finding" disabled={index < 0 || index === findings.length - 1} onClick={() => onChange(findings[index + 1])}><ChevronRight /></button>
+              <button className="icon-btn" aria-label="Previous finding" disabled={page <= 0} onClick={() => onChange(findings[index - 1])}><ChevronLeft /></button>
+              {page + 1} of {findings.length}
+              <button className="icon-btn" aria-label="Next finding" disabled={page < 0 || page === findings.length - 1} onClick={() => onChange(findings[index + 1])}><ChevronRight /></button>
             </div>
-            <button ref={closeButton} className="icon-btn audit-close" aria-label="Close finding details" onClick={onClose}><X size={19} /></button>
+            <button ref={closeButton} className="icon-btn audit-close" aria-label="Close finding details" onClick={dismiss}><X size={19} /></button>
           </header>
           <div className="audit-dialog-scroll" ref={viewport}>
             {f && <div key={f.id}>

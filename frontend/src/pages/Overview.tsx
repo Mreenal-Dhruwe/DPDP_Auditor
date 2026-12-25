@@ -1,7 +1,6 @@
 // Both report routes share this workspace. The URL keeps filters, presentation and selection.
 import { ArrowRight, ArrowUpRight, Columns3, FileChartColumn, Fingerprint, ListChecks, ShieldCheck } from "lucide-react";
-import { useMemo, useRef } from "react";
-import { preload } from "react-dom";
+import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { FindingFilters, FindingsTable } from "../components/FindingsTable";
 import { ProvisionChart } from "../components/ProvisionChart";
@@ -31,8 +30,16 @@ const KIND_LABEL: Record<string, string> = {
   other: "Other",
 };
 
+const Results = memo(FindingsTable);
+const FiltersBar = memo(FindingFilters);
+
 export function Overview() {
-  preload(evidenceLandscape, { as: "image" });
+  useEffect(() => {
+    // Decode ahead of the first inspection, so the click only has to present it.
+    const landscape = new Image();
+    landscape.src = evidenceLandscape;
+    void landscape.decode().catch(() => { /* the dialog also has a solid background */ });
+  }, []);
   const { scanId, report } = useScan();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
@@ -51,16 +58,25 @@ export function Overview() {
   const current = inView[index];
   const controls = useRef<HTMLDivElement>(null);
 
-  function update(next: Filters, asList = list) {
+  const update = useCallback((next: Filters, asList = list) => {
     const query = writeFilters(next);
     if (asList) query.set("view", "list");
-    setParams(query, { replace: true });
-  }
+    navigate({ search: query.toString() }, { replace: true });
+  }, [navigate, list]);
+
+  // Opening the inspector changes the URL, but the underlying controls and results
+  // still represent the same query. Keep their callbacks stable through paging.
+  const openFinding = useCallback((finding: Finding) => {
+    const query = new URLSearchParams(filterKey);
+    if (list) query.set("view", "list");
+    query.set("finding", finding.id);
+    navigate({ search: query.toString() }, { state: { fromOverview: true } });
+  }, [filterKey, list, navigate]);
 
   function inspect(f: Finding) {
     const query = new URLSearchParams(params);
     query.set("finding", f.id);
-    setParams(query, { replace: !!current, state: { fromOverview: !current || location.state?.fromOverview } });
+    setParams(query, { replace: true, state: location.state });
   }
 
   function close() {
@@ -68,10 +84,12 @@ export function Overview() {
     else update(filters);
   }
 
-  function showMatches(patch: Partial<Filters>, asList = list) {
+  const showMatches = useCallback((patch: Partial<Filters>, asList = list) => {
     update({ ...filters, ...patch }, asList);
     controls.current?.scrollIntoView({ block: "start", behavior: reduced ? "instant" : "smooth" });
-  }
+  }, [filters, list, reduced, update]);
+
+  const showRule = useCallback((rule: string) => showMatches({ rule }, true), [showMatches]);
 
   return (
     <section className="page audit-overview">
@@ -91,30 +109,42 @@ export function Overview() {
 
       <FindingInspector findings={inView} index={index} onChange={inspect} onClose={close} />
       <div ref={controls} className="audit-explorer">
-        <FindingFilters findings={report.findings} filters={filters} list={list} onChange={update} />
+        <FiltersBar findings={report.findings} filters={filters} list={list} onChange={update} />
         {!list && (
-          <FindingMap key={filterKey} findings={inView} inspecting={!!current} onInspect={inspect}
-            onList={(rule) => showMatches({ rule }, true)} />
+          <FindingMap key={filterKey} findings={inView} inspecting={!!current} onInspect={openFinding}
+            onList={showRule} />
         )}
-        <FindingsTable key={`${filterKey}:${list}`} findings={inView} total={report.summary.total}
-          list={list} onInspect={inspect} />
+        <Results key={`${filterKey}:${list}`} findings={inView} total={report.summary.total}
+          list={list} onInspect={openFinding} />
 
-        <div className="audit-charts" aria-label="Scan analytics">
-          <AnalyticsCard className="audit-confidence-card">
-            <Breakdown findings={inCategory} selected={filters.severities}
-              onToggle={(s) => showMatches({ severities: filters.severities.includes(s)
-                ? [] : [s] })} />
-          </AnalyticsCard>
-          <AnalyticsCard className="audit-provision-card">
-            <ProvisionChart findings={inCategory} selected={filters.provision} onSelect={(provision) => showMatches({ provision })} />
-          </AnalyticsCard>
-          <ScanInsights scanId={scanId} findings={inView} />
-        </div>
+        <Analytics inCategory={inCategory} inView={inView} filters={filters} scanId={scanId} showMatches={showMatches} />
       </div>
       <p className="footnote">{report.disclaimer}</p>
     </section>
   );
 }
+
+const Analytics = memo(function Analytics({ inCategory, inView, filters, scanId, showMatches }: {
+  inCategory: Finding[];
+  inView: Finding[];
+  filters: Filters;
+  scanId: string;
+  showMatches: (patch: Partial<Filters>) => void;
+}) {
+  return (
+    <div className="audit-charts" aria-label="Scan analytics">
+      <AnalyticsCard className="audit-confidence-card">
+        <Breakdown findings={inCategory} selected={filters.severities}
+          onToggle={(s) => showMatches({ severities: filters.severities.includes(s)
+            ? [] : [s] })} />
+      </AnalyticsCard>
+      <AnalyticsCard className="audit-provision-card">
+        <ProvisionChart findings={inCategory} selected={filters.provision} onSelect={(provision) => showMatches({ provision })} />
+      </AnalyticsCard>
+      <ScanInsights scanId={scanId} findings={inView} />
+    </div>
+  );
+});
 
 function ExpiryNote({ scanId }: { scanId: string }) {
   const at = expiryOf(scanId);

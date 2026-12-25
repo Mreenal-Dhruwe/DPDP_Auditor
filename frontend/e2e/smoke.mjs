@@ -100,12 +100,31 @@ async function scanAndCheck(page, start, label, timeoutMs) {
     check(await toolbar.locator("[aria-pressed=true]").count() === 1, "severity selections replace each other");
     check(await page.locator(".audit-dot").count() === matches.length, "each matching finding has a map dot");
     check(await page.locator(".audit-map-actions [aria-expanded=false]").count() === 2, "map controls start collapsed");
+    const scene = await page.locator(".audit-scene").boundingBox();
+    const x = scene.x + scene.width / 2, y = scene.y + scene.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    const scales = () => page.locator(".audit-dot").evaluateAll(dots => dots.map(dot => dot.transform.baseVal.getItem(1).matrix.a));
+    const before = await scales();
+    await page.mouse.move(x - 105, y - 80, { steps: 6 });
+    await page.mouse.up();
+    check((await scales()).some((v, i) => v !== before[i]), "diagonal drag rotates findings in depth");
+    check(await page.locator(".audit-cluster").evaluateAll(groups => groups.every(group => {
+      const position = node => node.getAttribute("transform").match(/translate\(([^)]+)\)/)[1];
+      const hub = position(group.querySelector(".audit-hub"));
+      const wires = group.querySelector(".audit-spokes").getAttribute("d");
+      return [...group.querySelectorAll(".audit-dot")].every(dot => wires.includes(`M${hub}L${position(dot)}`));
+    })), "projected wires match their interactive dots after rotation");
+    await page.getByRole("button", { name: "Reset map" }).click();
     await page.getByRole("button", { name: "Scan summary", exact: true }).click();
     await page.getByRole("heading", { name: "Scan summary", exact: true }).waitFor();
     await page.getByRole("button", { name: "Close scan summary" }).click();
     await page.getByRole("button", { name: "Matched rules", exact: true }).click();
     await page.locator(".audit-rule-toggle").first().click();
     check(await page.locator(".audit-rule-toggle[aria-expanded=true]").count() === 1, "matched rules opens on request and expands a rule");
+    await page.keyboard.press("ArrowDown");
+    check(await page.locator(".audit-rule-actions button").first().evaluate(el => document.activeElement === el),
+      "sheet arrow keys reach the expanded rule actions");
     await page.getByRole("button", { name: "Close matched rules", exact: true }).click();
     await page.locator(".audit-dot").first().focus();
     await page.keyboard.press("Enter");

@@ -28,13 +28,17 @@ export function CountUp({ value, delay = .12 }: { value: number; delay?: number 
       element.textContent = value.toLocaleString();
       return;
     }
+    let shown = Math.round(current.current);
     const controls = animate(current.current, value, {
       duration: .85,
       delay,
       ease: [.22, 1, .36, 1],
       onUpdate(progress) {
         current.current = progress;
-        element.textContent = Math.round(progress).toLocaleString();
+        const next = Math.round(progress);
+        if (shown === next) return;
+        shown = next;
+        element.textContent = next.toLocaleString();
       },
     });
     return () => controls.stop();

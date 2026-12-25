@@ -1,110 +1,117 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
+import { projection, type NetworkLayout } from "./network";
 
-const IDLE_INTERVAL = 12000;
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+type Axis = { x: number; y: number; z: number };
+const still = () => ({ x: 0, y: 0, z: 0 });
+const length = (v: Axis) => Math.hypot(v.x, v.y, v.z);
+const scaled = (v: Axis, k: number) => ({ x: v.x * k, y: v.y * k, z: v.z * k });
+function blend(v: Axis, target: Axis, weight: number) {
+  v.x += (target.x - v.x) * weight;
+  v.y += (target.y - v.y) * weight;
+  v.z += (target.z - v.z) * weight;
+}
 
-export function useMapSpin(paused: boolean) {
-  const rotor = useRef<HTMLDivElement>(null);
-  const motion = useRef({ angle: 0, velocity: 0, coast: 0, idleAfter: 0, dragging: false });
+export function useMapSpin(graph: NetworkLayout, paused: boolean, reduced: boolean) {
+  const svg = useRef<SVGSVGElement>(null);
+  const motion = useRef({
+    pose: new DOMMatrix(), speed: still(), drift: still(), turnAt: 0, idleAfter: 0,
+    dragging: false, draw: null as ReturnType<typeof projection> | null,
+  });
 
-  function paint() {
-    if (rotor.current) rotor.current.style.transform = `rotate(${motion.current.angle}deg)`;
-  }
-
-  function rotate(delta: number) {
-    motion.current.angle = (motion.current.angle + delta) % 360;
-    paint();
+  // Compose each turn in screen space. A diagonal flick still follows the pointer
+  // after the user has turned the sphere upside down.
+  function rotate(axis: Axis, seconds = 1) {
+    const state = motion.current;
+    const angle = length(axis) * seconds;
+    if (angle < .001) return;
+    state.pose.preMultiplySelf(new DOMMatrix().rotateAxisAngleSelf(axis.x, axis.y, axis.z, angle));
+    state.draw?.(state.pose);
   }
 
   function startDrag() {
     motion.current.dragging = true;
-    motion.current.coast = 0;
-    motion.current.velocity = 0;
+    motion.current.speed = still();
   }
 
-  function release(velocity: number) {
-    motion.current.dragging = false;
-    motion.current.coast = clamp(velocity, -150, 150);
-    motion.current.idleAfter = performance.now() + 2200;
+  function drag(dx: number, dy: number, radius: number, seconds: number) {
+    const delta = { x: -dy * 78 / radius, y: dx * 78 / radius, z: 0 };
+    rotate(delta);
+    blend(motion.current.speed, scaled(delta, 1 / Math.max(.01, seconds)), .65);
+  }
+
+  function release(coast: boolean) {
+    const state = motion.current;
+    state.dragging = false;
+    state.speed = coast ? scaled(state.speed, 175 / Math.max(175, length(state.speed))) : still();
+    state.idleAfter = performance.now() + 2000;
   }
 
   function reset() {
-    Object.assign(motion.current, { angle: 0, velocity: 0, coast: 0, idleAfter: performance.now() + 1800, dragging: false });
-    paint();
+    release(false);
+    motion.current.pose = new DOMMatrix();
+    motion.current.draw?.(motion.current.pose);
   }
 
   function holdForPointer() {
     const state = motion.current;
     state.idleAfter = Math.max(state.idleAfter, performance.now() + 700);
+    state.speed = still();
   }
 
-  useEffect(() => {
-    const element = rotor.current;
-    const stage = element?.closest(".audit-scene");
-    if (paused || !element || !stage) return;
-    let visible = false;
+  useLayoutEffect(() => {
+    const state = motion.current;
+    state.draw = projection(svg.current!, graph);
+    reset();
+    state.idleAfter = 0;
+    return () => { state.draw = null; };
+  }, [graph, reduced]);
+
+  useLayoutEffect(() => {
+    const element = svg.current;
+    const state = motion.current;
+    if (paused || reduced || !element) {
+      state.speed = still();
+      return;
+    }
+    // Keep the pixels behind a closing sheet or dialog stable during its fade.
+    state.idleAfter = Math.max(state.idleAfter, performance.now() + 350);
     let frame = 0;
     let previous = 0;
-    let nextTurn = 0;
-    let idleSpeed = 0;
-    const state = motion.current;
+    let visible = false;
 
     function tick(time: number) {
-      frame = 0;
       const elapsed = previous ? Math.min((time - previous) / 1000, .05) : 0;
       previous = time;
-
-      if (time >= nextTurn) {
-        const direction = Math.random() < .5 ? -1 : 1;
-        idleSpeed = direction * (3 + Math.random() * 4);
-        nextTurn = time + IDLE_INTERVAL;
+      if (time >= state.turnAt) {
+        const axis = { x: Math.random() - .5, y: Math.random() - .5, z: (Math.random() - .5) * .58 };
+        state.drift = scaled(axis, (5 + Math.random() * 4) / (length(axis) || 1));
+        state.turnAt = time + 12000;
       }
-
       if (!state.dragging) {
-        const busy = stage!.matches("[data-hovering=true], [data-panel=true], [data-holding], :has(:focus-visible)");
-        state.coast *= Math.exp(-elapsed * 2.7);
-        const target = time < state.idleAfter || busy ? 0 : idleSpeed;
-        state.velocity += (target - state.velocity) * (1 - Math.exp(-elapsed * (target ? 4 : 14)));
-        const delta = (state.coast + state.velocity) * elapsed;
-        if (Math.abs(delta) > .001) {
-          state.angle = (state.angle + delta) % 360;
-          element!.style.transform = `rotate(${state.angle}deg)`;
-        }
+        const coasting = time < state.idleAfter;
+        blend(state.speed, coasting ? still() : state.drift, 1 - Math.exp(-elapsed * (coasting ? 2.7 : 1.8)));
+        rotate(state.speed, elapsed);
       }
-      schedule();
+      frame = requestAnimationFrame(tick);
     }
 
-    function schedule() {
-      if (visible && !document.hidden && !frame) frame = requestAnimationFrame(tick);
-    }
     function visibility() {
-      if (!visible || document.hidden) {
-        cancelAnimationFrame(frame);
-        frame = 0;
-        previous = 0;
-      } else schedule();
+      cancelAnimationFrame(frame);
+      previous = 0;
+      if (visible && !document.hidden) frame = requestAnimationFrame(tick);
     }
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       visibility();
     });
-    observer.observe(stage);
+    observer.observe(element);
     document.addEventListener("visibilitychange", visibility);
     return () => {
       observer.disconnect();
       document.removeEventListener("visibilitychange", visibility);
       cancelAnimationFrame(frame);
     };
-  }, [paused]);
+  }, [paused, reduced, graph]);
 
-  return { rotor, rotate, startDrag, release, reset, holdForPointer };
-}
-
-export function swipeAngle(fromX: number, fromY: number, toX: number, toY: number) {
-  if (Math.min(Math.hypot(fromX, fromY), Math.hypot(toX, toY)) < 28) {
-    return clamp((toX - fromX + toY - fromY) * .35, -30, 30);
-  }
-  const cross = fromX * toY - fromY * toX;
-  const dot = fromX * toX + fromY * toY;
-  return clamp(Math.atan2(cross, dot) * 180 / Math.PI, -36, 36);
+  return { svg, drag, startDrag, release, reset, holdForPointer };
 }
