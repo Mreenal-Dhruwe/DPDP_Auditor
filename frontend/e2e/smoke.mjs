@@ -103,6 +103,11 @@ async function scanAndCheck(page, start, label, timeoutMs) {
     const scene = await page.locator(".audit-scene").boundingBox();
     const x = scene.x + scene.width / 2, y = scene.y + scene.height / 2;
     await page.mouse.move(x, y);
+    await page.mouse.wheel(0, -120);
+    await page.waitForSelector(".audit-scene[data-zoomed=true]");
+    await page.mouse.wheel(0, 180);
+    await page.waitForSelector(".audit-scene[data-zoomed=false]");
+    check(await page.getByRole("button", { name: "Zoom out" }).isDisabled(), "wheel zoom returns to the original scale");
     await page.mouse.down();
     const scales = () => page.locator(".audit-dot").evaluateAll(dots => dots.map(dot => dot.transform.baseVal.getItem(1).matrix.a));
     const before = await scales();

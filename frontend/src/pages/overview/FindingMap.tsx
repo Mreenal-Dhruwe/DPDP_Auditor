@@ -231,7 +231,38 @@ function Network({ groups, selected, hover, hoverRule, inspecting, panelOpen, on
   const [keyboard, setKeyboard] = useState(false);
   const gesture = useRef<MapGesture | null>(null);
   const reduced = useOverviewReducedMotion();
-  const spin = useMapSpin(graph, inspecting || panelOpen || !!hover || keyboard || camera.zoom > 1, reduced);
+  const scene = useRef<HTMLDivElement>(null);
+  const spin = useMapSpin(graph, inspecting || panelOpen || !!hover || keyboard, reduced, camera.zoom > 1);
+
+  // React wheel handlers are passive. Take over only inside the projected globe
+  // and hand scrolling back to the page at either limit.
+  useLayoutEffect(() => {
+    const el = scene.current;
+    if (!el || panelOpen || inspecting) return;
+    function wheel(event: WheelEvent) {
+      if (!el || event.ctrlKey || event.metaKey || !event.deltaY || gesture.current) return;
+      const rect = el.getBoundingClientRect();
+      const x = event.clientX - rect.left - rect.width / 2;
+      const y = event.clientY - rect.top - rect.height / 2;
+      const radius = Math.min(rect.width, rect.height) * .48;
+      if (Math.hypot(x - camera.x, y - camera.y) > radius * camera.zoom) return;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rect.height : 1;
+      const delta = Math.max(-200, Math.min(200, event.deltaY * unit));
+      const next = camera.zoom * Math.exp(-delta * .002);
+      const zoom = next < 1.001 ? 1 : Math.min(4, next);
+      if (zoom === camera.zoom) return;
+      event.preventDefault();
+      onHover();
+      const ratio = zoom / camera.zoom;
+      const anchor = (p: number, offset: number) => {
+        const limit = radius * (zoom - 1);
+        return Math.min(limit, Math.max(-limit, p + (offset - p) * ratio));
+      };
+      setCamera({ zoom, x: anchor(x, camera.x), y: anchor(y, camera.y) });
+    }
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => el.removeEventListener("wheel", wheel);
+  }, [camera, panelOpen, inspecting, onHover]);
   const tool = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -275,11 +306,11 @@ function Network({ groups, selected, hover, hoverRule, inspecting, panelOpen, on
       }
       const dx = clientX - drag.last.x, dy = clientY - drag.last.y;
       const { zoom } = camera;
-      if (zoom > 1) {
+      if (zoom > 1 && (e.shiftKey || reduced || e.pointerType === "touch")) {
         const bound = (amount: number, side: number) => Math.max(-side * zoom / 2, Math.min(side * zoom / 2, amount));
         setCamera(current => ({ zoom, x: bound(current.x + dx, rect.width), y: bound(current.y + dy, rect.height) }));
       } else if (!reduced) {
-        spin.drag(dx, dy, Math.min(rect.width, rect.height) / 2, (e.timeStamp - drag.time) / 1000);
+        spin.drag(dx, dy, Math.min(rect.width, rect.height) * zoom / 2, (e.timeStamp - drag.time) / 1000);
       }
       drag.last = { x: clientX, y: clientY };
       drag.time = e.timeStamp;
@@ -302,7 +333,7 @@ function Network({ groups, selected, hover, hoverRule, inspecting, panelOpen, on
     const center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
     if (camera.zoom === 1 && Math.hypot(start.x - center.x, start.y - center.y) > Math.min(rect.width, rect.height) / 2 + 18) return;
     gesture.current = { id: e.pointerId, start, last: start, time: e.timeStamp, moved: false };
-    spin.holdForPointer();
+    spin.holdForPointer(true);
     e.currentTarget.dataset.holding = "true";
   }
 
@@ -312,7 +343,7 @@ function Network({ groups, selected, hover, hoverRule, inspecting, panelOpen, on
     gesture.current = null;
     delete e.currentTarget.dataset.dragging;
     delete e.currentTarget.dataset.holding;
-    if (drag.moved) spin.release(!cancelled && camera.zoom === 1 && e.timeStamp - drag.time < 150);
+    if (drag.moved) spin.release(!cancelled && !e.shiftKey && e.timeStamp - drag.time < 150);
   }
 
   function zoom(by: number) {
@@ -321,7 +352,7 @@ function Network({ groups, selected, hover, hoverRule, inspecting, panelOpen, on
   }
 
   return <>
-    <div className="audit-scene" data-zoomed={camera.zoom > 1} data-hovering={!!hover} data-panel={panelOpen}
+    <div ref={scene} aria-description="Scroll to zoom. Drag to rotate. Shift-drag to pan when zoomed." className="audit-scene" data-zoomed={camera.zoom > 1} data-hovering={!!hover} data-panel={panelOpen}
       onFocus={e => setKeyboard(e.target.matches(":focus-visible"))} onBlur={() => setKeyboard(false)}
       onPointerMove={move} onPointerDown={down} onPointerUp={finish}
       onPointerCancel={event => finish(event, true)}

@@ -11,11 +11,11 @@ function blend(v: Axis, target: Axis, weight: number) {
   v.z += (target.z - v.z) * weight;
 }
 
-export function useMapSpin(graph: NetworkLayout, paused: boolean, reduced: boolean) {
+export function useMapSpin(graph: NetworkLayout, paused: boolean, reduced: boolean, zoomed: boolean) {
   const svg = useRef<SVGSVGElement>(null);
   const motion = useRef({
     pose: new DOMMatrix(), speed: still(), drift: still(), turnAt: 0, idleAfter: 0,
-    dragging: false, draw: null as ReturnType<typeof projection> | null,
+    dragging: false, flickUntil: 0, draw: null as ReturnType<typeof projection> | null,
   });
 
   // Compose each turn in screen space. A diagonal flick still follows the pointer
@@ -42,8 +42,19 @@ export function useMapSpin(graph: NetworkLayout, paused: boolean, reduced: boole
   function release(coast: boolean) {
     const state = motion.current;
     state.dragging = false;
-    state.speed = coast ? scaled(state.speed, 175 / Math.max(175, length(state.speed))) : still();
-    state.idleAfter = performance.now() + 2000;
+    const now = performance.now();
+    const speed = length(state.speed);
+    state.speed = coast ? scaled(state.speed, 230 / Math.max(230, speed)) : still();
+    state.flickUntil = 0;
+    if (coast && speed > 65) {
+      // A decisive swipe sets the new axis until the next random turn.
+      state.drift = scaled(state.speed, 11 / length(state.speed));
+      state.turnAt = now + 12000;
+      state.flickUntil = now + 1000;
+      state.idleAfter = now;
+    } else {
+      state.idleAfter = now + 1800;
+    }
   }
 
   function reset() {
@@ -52,8 +63,10 @@ export function useMapSpin(graph: NetworkLayout, paused: boolean, reduced: boole
     motion.current.draw?.(motion.current.pose);
   }
 
-  function holdForPointer() {
+  function holdForPointer(force = false) {
     const state = motion.current;
+    if (!force && performance.now() < state.flickUntil) return;
+    state.flickUntil = 0;
     state.idleAfter = Math.max(state.idleAfter, performance.now() + 700);
     state.speed = still();
   }
@@ -82,14 +95,14 @@ export function useMapSpin(graph: NetworkLayout, paused: boolean, reduced: boole
     function tick(time: number) {
       const elapsed = previous ? Math.min((time - previous) / 1000, .05) : 0;
       previous = time;
-      if (time >= state.turnAt) {
+      if (!state.dragging && time >= state.turnAt) {
         const axis = { x: Math.random() - .5, y: Math.random() - .5, z: (Math.random() - .5) * .58 };
         state.drift = scaled(axis, (5 + Math.random() * 4) / (length(axis) || 1));
         state.turnAt = time + 12000;
       }
       if (!state.dragging) {
-        const coasting = time < state.idleAfter;
-        blend(state.speed, coasting ? still() : state.drift, 1 - Math.exp(-elapsed * (coasting ? 2.7 : 1.8)));
+        const coasting = time < state.idleAfter || (zoomed && time > state.flickUntil);
+        blend(state.speed, coasting ? still() : state.drift, 1 - Math.exp(-elapsed * (coasting ? 2.7 : time < state.flickUntil ? 2.3 : 1.8)));
         rotate(state.speed, elapsed);
       }
       frame = requestAnimationFrame(tick);
@@ -111,7 +124,7 @@ export function useMapSpin(graph: NetworkLayout, paused: boolean, reduced: boole
       document.removeEventListener("visibilitychange", visibility);
       cancelAnimationFrame(frame);
     };
-  }, [paused, reduced, graph]);
+  }, [paused, reduced, graph, zoomed]);
 
   return { svg, drag, startDrag, release, reset, holdForPointer };
 }
