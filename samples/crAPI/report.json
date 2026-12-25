@@ -1,0 +1,3262 @@
+{
+  "tool": "DPDP Compliance Auditor",
+  "tool_version": "0.1.0",
+  "rules_version": "0.1.0",
+  "target": "crAPI",
+  "generated_at": "2026-12-04T20:00:30.327882Z",
+  "files_scanned": 1043,
+  "coverage": {
+    "files_by_kind": {
+      "other": 726,
+      "config": 155,
+      "python": 72,
+      "typescript": 67,
+      "javascript": 21,
+      "templates": 2
+    },
+    "rules_checked": [
+      "DPDP-NOT-001",
+      "DPDP-CON-001",
+      "DPDP-CON-002",
+      "DPDP-CON-003",
+      "DPDP-CON-004",
+      "DPDP-CON-005",
+      "DPDP-CON-006",
+      "DPDP-SEC-001",
+      "DPDP-SEC-002",
+      "DPDP-SEC-003",
+      "DPDP-SEC-004",
+      "DPDP-SEC-005",
+      "DPDP-SEC-006",
+      "DPDP-SEC-007",
+      "DPDP-SEC-008",
+      "DPDP-SEC-009",
+      "DPDP-SEC-010",
+      "DPDP-TP-001",
+      "DPDP-TP-002",
+      "DPDP-BR-001",
+      "DPDP-RET-001",
+      "DPDP-RET-002",
+      "DPDP-RET-003",
+      "DPDP-CH-001",
+      "DPDP-CH-002",
+      "DPDP-RT-001",
+      "DPDP-RT-002",
+      "DPDP-RT-003"
+    ],
+    "rules_not_checked": []
+  },
+  "disclaimer": "Legal mapping is indicative, not legal advice. Code scanning cannot see contracts, privacy policies or offline processes.",
+  "summary": {
+    "total": 104,
+    "by_severity": {
+      "critical": 62,
+      "high": 38,
+      "medium": 4,
+      "low": 0,
+      "info": 0
+    },
+    "by_category": {
+      "Security": 99,
+      "Retention": 2,
+      "Rights": 2,
+      "Breach": 1
+    },
+    "by_provision": {
+      "s.8(5)": 99,
+      "Rule 6(1)(b)": 86,
+      "Rule 6(1)(g)": 23,
+      "Rule 6(1)(a)": 13,
+      "s.8(7)": 2,
+      "s.12(3)": 2,
+      "Rule 8": 2,
+      "s.8(6)": 1,
+      "Rule 7(1)": 1,
+      "Rule 7(2)": 1,
+      "s.11": 1,
+      "Rule 14(1)": 1,
+      "s.12": 1,
+      "Rule 14": 1
+    }
+  },
+  "findings": [
+    {
+      "id": "97b3582349c5",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/docker/docker-compose.yml",
+      "line": 26,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "807f141e87cf",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/docker/docker-compose.yml",
+      "line": 48,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "8e108774f8e6",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/docker/docker-compose.yml",
+      "line": 49,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "4a05e022f790",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/docker/docker-compose.yml",
+      "line": 79,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "03b7f6ea1c37",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/docker/docker-compose.yml",
+      "line": 86,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "2d9542f76976",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/docker/docker-compose.yml",
+      "line": 119,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "b303a4e3f13f",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/docker/docker-compose.yml",
+      "line": 126,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "fa6a003971ed",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/docker/docker-compose.yml",
+      "line": 173,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "37371dfeee21",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/docker/docker-compose.yml",
+      "line": 179,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "40d0c4d92383",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/docker/docker-compose.yml",
+      "line": 182,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "1260a3e80f18",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/docker/docker-compose.yml",
+      "line": 264,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "e3daa6d0f309",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/docker/docker-compose.yml",
+      "line": 286,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "a50ab5b008fe",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/helm/values.yaml",
+      "line": 127,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "758259ff21b5",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/helm/values.yaml",
+      "line": 128,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "3974c7522c2a",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/helm/values.yaml",
+      "line": 260,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "24a8b077413b",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/helm/values.yaml",
+      "line": 337,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "19ced97309cc",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/helm/values.yaml",
+      "line": 382,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "5d70bbed6a15",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/k8s/base/chatbot/config.yaml",
+      "line": 14,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "315cb199e79d",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/k8s/base/chatbot/config.yaml",
+      "line": 20,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "10f1f0f4b04e",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/k8s/base/chatbot/config.yaml",
+      "line": 54,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "fb0ffcfa97e5",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/k8s/base/community/config.yaml",
+      "line": 11,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "baa90d9f7897",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/k8s/base/community/config.yaml",
+      "line": 17,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "671be38c9a02",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/k8s/base/identity/config.yaml",
+      "line": 11,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "8b5f23903f83",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/k8s/base/mongodb/config.yaml",
+      "line": 9,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "f8116ee6d43d",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/k8s/base/postgres/config.yaml",
+      "line": 9,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "8dc7b24d1df5",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/k8s/base/workshop/config.yaml",
+      "line": 12,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "74d674312bb3",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "deploy/k8s/base/workshop/config.yaml",
+      "line": 18,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "c74ed8c68ed8",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "postman_collections/crAPI.postman_collection.json",
+      "line": 1197,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "ee2601d6c6b6",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "postman_collections/crAPI.postman_collection.json",
+      "line": 1841,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "8a5df560f6d4",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "postman_collections/crAPI.postman_collection.json",
+      "line": 2023,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "13b5e7eeff3b",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "postman_collections/crAPI.postman_collection.json",
+      "line": 2128,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "3571ae4f6a32",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/chatbot/.env",
+      "line": 7,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "9efadc849612",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/chatbot/.env",
+      "line": 13,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "6c5cf7bd6263",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/chatbot/.env",
+      "line": 16,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "69d3cdb28d1c",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/chatbot/certs/server.key",
+      "line": 1,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "2d61333f06f3",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/community/certs/server.key",
+      "line": 1,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "3084a544a1d7",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/community/vendor/github.com/jinzhu/gorm/docker-compose.yml",
+      "line": 27,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "c1ceb3aa856f",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/community/vendor/github.com/jinzhu/gorm/docker-compose.yml",
+      "line": 30,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "d6886cf11df6",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/community/vendor/github.com/jinzhu/gorm/wercker.yml",
+      "line": 67,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "b11a1150645b",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/community/vendor/github.com/jinzhu/gorm/wercker.yml",
+      "line": 70,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "fee249c5fed3",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/community/vendor/github.com/jinzhu/gorm/wercker.yml",
+      "line": 148,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "c5cb66a250c2",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/docker-database.yml",
+      "line": 21,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "4a713177a1f7",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/docker-database.yml",
+      "line": 36,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "4e5e80aa4471",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/gateway-service/server.key",
+      "line": 1,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "2c64c6973bfa",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/identity/.env",
+      "line": 1,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "bacf507dacff",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/identity/.env",
+      "line": 27,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "2e81979d2db5",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/identity/.env",
+      "line": 28,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "5babf2300a96",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/identity/src/main/resources/application.properties",
+      "line": 49,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "7e5eb2c33eed",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/identity/src/main/resources/certs/server.key",
+      "line": 1,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "22129a78bf3a",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/web/certs/server.key",
+      "line": 1,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "5415abe3df1e",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/web/src/constants/APIConstant.ts",
+      "line": 42,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "d7f1eebfe30e",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/web/src/constants/APIConstant.ts",
+      "line": 44,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "1fc939498871",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/web/src/constants/APIConstant.ts",
+      "line": 52,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "f8508dcb8b3d",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/web/src/constants/APIConstant.ts",
+      "line": 81,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "733a0fac28d1",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/workshop/.env",
+      "line": 3,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "992a41e17cbc",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/workshop/.env",
+      "line": 9,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "57b81e03404a",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/workshop/certs/server.key",
+      "line": 1,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "fb5778e09db6",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/workshop/core/management/commands/seed_database.py",
+      "line": 66,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "44e0cb1ffa38",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/workshop/core/management/commands/seed_database.py",
+      "line": 73,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "fc7be17d848a",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/workshop/crapi/apps.py",
+      "line": 60,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "271877333ed6",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/workshop/crapi/apps.py",
+      "line": 67,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "2512091a71d3",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/workshop/crapi_site/settings.py",
+      "line": 68,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "ae2e54aa70d4",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "file",
+      "file": "services/chatbot/Dockerfile",
+      "line": null,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "6a820a32b7f5",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/chatbot/src/chatbot/app.py",
+      "line": 39,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "1b8b76c25e95",
+      "rule_id": "DPDP-SEC-001",
+      "title": "Personal data written to logs",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/chatbot/src/chatbot/langgraph_agent.py",
+      "line": 138,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [
+        "location"
+      ],
+      "confidence": "medium",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(a)"
+        ],
+        "requirement": "Secure personal data through encryption, obfuscation, masking or virtual tokens."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Logs are widely accessible and long-lived; unmasked PII there is a common breach source.",
+      "fix": "Mask or tokenise PII before logging (e.g. a***@x.com, ******1234)."
+    },
+    {
+      "id": "7c1fb5c1de2b",
+      "rule_id": "DPDP-SEC-001",
+      "title": "Personal data written to logs",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/chatbot/src/chatbot/retriever_utils.py",
+      "line": 156,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [
+        "location"
+      ],
+      "confidence": "medium",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(a)"
+        ],
+        "requirement": "Secure personal data through encryption, obfuscation, masking or virtual tokens."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Logs are widely accessible and long-lived; unmasked PII there is a common breach source.",
+      "fix": "Mask or tokenise PII before logging (e.g. a***@x.com, ******1234)."
+    },
+    {
+      "id": "3b5285d672ab",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/chatbot/src/mcpserver/auth/middleware.py",
+      "line": 74,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "a5504162e240",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/chatbot/src/mcpserver/auth/middleware.py",
+      "line": 107,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "b5967f054d29",
+      "rule_id": "DPDP-SEC-001",
+      "title": "Personal data written to logs",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/chatbot/src/mcpserver/auth/middleware.py",
+      "line": 117,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [
+        "email"
+      ],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(a)"
+        ],
+        "requirement": "Secure personal data through encryption, obfuscation, masking or virtual tokens."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Logs are widely accessible and long-lived; unmasked PII there is a common breach source.",
+      "fix": "Mask or tokenise PII before logging (e.g. a***@x.com, ******1234)."
+    },
+    {
+      "id": "b225b36ab6ad",
+      "rule_id": "DPDP-SEC-001",
+      "title": "Personal data written to logs",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/chatbot/src/mcpserver/auth/middleware.py",
+      "line": 120,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [
+        "email"
+      ],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(a)"
+        ],
+        "requirement": "Secure personal data through encryption, obfuscation, masking or virtual tokens."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Logs are widely accessible and long-lived; unmasked PII there is a common breach source.",
+      "fix": "Mask or tokenise PII before logging (e.g. a***@x.com, ******1234)."
+    },
+    {
+      "id": "1c90f3b32c2e",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/chatbot/src/mcpserver/server.py",
+      "line": 45,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "aa4406b1c133",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/chatbot/src/mcpserver/server.py",
+      "line": 88,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "6bc87651134a",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/chatbot/src/mcpserver/server.py",
+      "line": 113,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "3a5946523e8e",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/chatbot/src/mcpserver/server.py",
+      "line": 153,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "507daa97487c",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "file",
+      "file": "services/community/Dockerfile",
+      "line": null,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "d0cb295e150d",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/community/vendor/github.com/jinzhu/gorm/wercker.yml",
+      "line": 123,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "8bca4a8833e8",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/community/vendor/github.com/jinzhu/gorm/wercker.yml",
+      "line": 128,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "8b5a45d2efce",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/community/vendor/github.com/jinzhu/gorm/wercker.yml",
+      "line": 133,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "ec1eec5309a2",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/community/vendor/github.com/jinzhu/gorm/wercker.yml",
+      "line": 138,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "a46dc464f07a",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/community/vendor/github.com/jinzhu/gorm/wercker.yml",
+      "line": 143,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "4f21f4b259f5",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "file",
+      "file": "services/gateway-service/Dockerfile",
+      "line": null,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "e42e8f51f8bb",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "file",
+      "file": "services/identity/Dockerfile",
+      "line": null,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "f19c7ba8ea3a",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "file",
+      "file": "services/web/Dockerfile",
+      "line": null,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "be857180ff4d",
+      "rule_id": "DPDP-SEC-001",
+      "title": "Personal data written to logs",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/web/src/actions/userActions.ts",
+      "line": 79,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [
+        "email"
+      ],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(a)"
+        ],
+        "requirement": "Secure personal data through encryption, obfuscation, masking or virtual tokens."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Logs are widely accessible and long-lived; unmasked PII there is a common breach source.",
+      "fix": "Mask or tokenise PII before logging (e.g. a***@x.com, ******1234)."
+    },
+    {
+      "id": "7eb78b4495ff",
+      "rule_id": "DPDP-SEC-001",
+      "title": "Personal data written to logs",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/web/src/actions/userActions.ts",
+      "line": 91,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [
+        "email"
+      ],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(a)"
+        ],
+        "requirement": "Secure personal data through encryption, obfuscation, masking or virtual tokens."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Logs are widely accessible and long-lived; unmasked PII there is a common breach source.",
+      "fix": "Mask or tokenise PII before logging (e.g. a***@x.com, ******1234)."
+    },
+    {
+      "id": "09d525f0ad2e",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "file",
+      "file": "services/workshop/Dockerfile",
+      "line": null,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "72cb539590ac",
+      "rule_id": "DPDP-SEC-001",
+      "title": "Personal data written to logs",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/workshop/core/management/commands/seed_database.py",
+      "line": 105,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [
+        "email"
+      ],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(a)"
+        ],
+        "requirement": "Secure personal data through encryption, obfuscation, masking or virtual tokens."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Logs are widely accessible and long-lived; unmasked PII there is a common breach source.",
+      "fix": "Mask or tokenise PII before logging (e.g. a***@x.com, ******1234)."
+    },
+    {
+      "id": "0ebc45306216",
+      "rule_id": "DPDP-SEC-001",
+      "title": "Personal data written to logs",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/workshop/core/management/commands/seed_database.py",
+      "line": 181,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [
+        "email"
+      ],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(a)"
+        ],
+        "requirement": "Secure personal data through encryption, obfuscation, masking or virtual tokens."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Logs are widely accessible and long-lived; unmasked PII there is a common breach source.",
+      "fix": "Mask or tokenise PII before logging (e.g. a***@x.com, ******1234)."
+    },
+    {
+      "id": "e6236df45ac9",
+      "rule_id": "DPDP-SEC-001",
+      "title": "Personal data written to logs",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/workshop/core/management/commands/seed_database.py",
+      "line": 211,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [
+        "email"
+      ],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(a)"
+        ],
+        "requirement": "Secure personal data through encryption, obfuscation, masking or virtual tokens."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Logs are widely accessible and long-lived; unmasked PII there is a common breach source.",
+      "fix": "Mask or tokenise PII before logging (e.g. a***@x.com, ******1234)."
+    },
+    {
+      "id": "083a8b9da65c",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/workshop/core/management/commands/seed_database.py",
+      "line": 220,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "2e11db32fb4c",
+      "rule_id": "DPDP-SEC-001",
+      "title": "Personal data written to logs",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/workshop/crapi/apps.py",
+      "line": 99,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [
+        "email"
+      ],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(a)"
+        ],
+        "requirement": "Secure personal data through encryption, obfuscation, masking or virtual tokens."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Logs are widely accessible and long-lived; unmasked PII there is a common breach source.",
+      "fix": "Mask or tokenise PII before logging (e.g. a***@x.com, ******1234)."
+    },
+    {
+      "id": "8f4d50940ab6",
+      "rule_id": "DPDP-SEC-001",
+      "title": "Personal data written to logs",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/workshop/crapi/apps.py",
+      "line": 175,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [
+        "email"
+      ],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(a)"
+        ],
+        "requirement": "Secure personal data through encryption, obfuscation, masking or virtual tokens."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Logs are widely accessible and long-lived; unmasked PII there is a common breach source.",
+      "fix": "Mask or tokenise PII before logging (e.g. a***@x.com, ******1234)."
+    },
+    {
+      "id": "6be263b565b9",
+      "rule_id": "DPDP-SEC-001",
+      "title": "Personal data written to logs",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/workshop/crapi/apps.py",
+      "line": 204,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [
+        "email"
+      ],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(a)"
+        ],
+        "requirement": "Secure personal data through encryption, obfuscation, masking or virtual tokens."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Logs are widely accessible and long-lived; unmasked PII there is a common breach source.",
+      "fix": "Mask or tokenise PII before logging (e.g. a***@x.com, ******1234)."
+    },
+    {
+      "id": "8084dc3a8478",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/workshop/crapi/merchant/views.py",
+      "line": 87,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "50863ffb1f5d",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/workshop/crapi/shop/views.py",
+      "line": 141,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "cf7e66266bda",
+      "rule_id": "DPDP-RET-001",
+      "title": "Personal data with no erase or anonymise path",
+      "category": "Retention",
+      "scope": "line",
+      "file": "services/workshop/crapi/user/models.py",
+      "line": 26,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [
+        "email",
+        "password"
+      ],
+      "confidence": "medium",
+      "law": {
+        "act": [
+          "s.8(7)",
+          "s.12(3)"
+        ],
+        "rules": [
+          "Rule 8"
+        ],
+        "requirement": "Erase personal data on withdrawal or once the purpose is served, unless law requires retention."
+      },
+      "penalty": {
+        "schedule_item": 7,
+        "provision": "any other provision of the Act or Rules",
+        "cap": "Rs 50 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Data is kept indefinitely and erasure requests cannot be honoured.",
+      "fix": "Add erasure/anonymisation jobs and an erasure endpoint, respecting legal holds."
+    },
+    {
+      "id": "b3cba09bcb41",
+      "rule_id": "DPDP-SEC-002",
+      "title": "Personal data stored in plaintext",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/workshop/crapi/user/models.py",
+      "line": 37,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [
+        "password"
+      ],
+      "confidence": "low",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(a)"
+        ],
+        "requirement": "Encryption, obfuscation, masking or virtual tokens."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "A database leak exposes the data directly.",
+      "fix": "Encrypt sensitive columns at the field level, or store tokens instead of raw values."
+    },
+    {
+      "id": "4c86d7525153",
+      "rule_id": "DPDP-RET-001",
+      "title": "Personal data with no erase or anonymise path",
+      "category": "Retention",
+      "scope": "line",
+      "file": "services/workshop/crapi/user/models.py",
+      "line": 113,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [
+        "location",
+        "pincode"
+      ],
+      "confidence": "medium",
+      "law": {
+        "act": [
+          "s.8(7)",
+          "s.12(3)"
+        ],
+        "rules": [
+          "Rule 8"
+        ],
+        "requirement": "Erase personal data on withdrawal or once the purpose is served, unless law requires retention."
+      },
+      "penalty": {
+        "schedule_item": 7,
+        "provision": "any other provision of the Act or Rules",
+        "cap": "Rs 50 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Data is kept indefinitely and erasure requests cannot be honoured.",
+      "fix": "Add erasure/anonymisation jobs and an erasure endpoint, respecting legal holds."
+    },
+    {
+      "id": "fbdc5dcfde5c",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/workshop/crapi_site/settings.py",
+      "line": 62,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "4e0fb5617e4a",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/workshop/utils/jwt.py",
+      "line": 53,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "5e88f1b36ccc",
+      "rule_id": "DPDP-BR-001",
+      "title": "No breach notification mechanism",
+      "category": "Breach",
+      "scope": "project",
+      "file": "services/workshop/crapi/user/models.py",
+      "line": 26,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "low",
+      "law": {
+        "act": [
+          "s.8(6)"
+        ],
+        "rules": [
+          "Rule 7(1)",
+          "Rule 7(2)"
+        ],
+        "requirement": "Inform affected users without delay; send the Board a detailed report within 72 hours."
+      },
+      "penalty": {
+        "schedule_item": 2,
+        "provision": "s.8(6) breach intimation",
+        "cap": "Rs 200 crore"
+      },
+      "severity": "medium",
+      "severity_reason": "Process often lives outside code; absence is a signal, not proof.",
+      "fix": "Add an incident module that can notify affected users and generate the Board report."
+    },
+    {
+      "id": "867daaf8cff4",
+      "rule_id": "DPDP-RT-001",
+      "title": "No way to access or export one's data",
+      "category": "Rights",
+      "scope": "project",
+      "file": "services/workshop/crapi/user/models.py",
+      "line": 26,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "medium",
+      "law": {
+        "act": [
+          "s.11"
+        ],
+        "rules": [
+          "Rule 14(1)"
+        ],
+        "requirement": "Right to access information about personal data; publish how to make requests."
+      },
+      "penalty": {
+        "schedule_item": 7,
+        "provision": "any other provision of the Act or Rules",
+        "cap": "Rs 50 crore"
+      },
+      "severity": "medium",
+      "severity_reason": "Users cannot exercise a statutory right.",
+      "fix": "Add GET /me/data returning stored data and processing summary."
+    },
+    {
+      "id": "f9a51c0ccbe2",
+      "rule_id": "DPDP-RT-002",
+      "title": "No correction or erasure endpoint",
+      "category": "Rights",
+      "scope": "project",
+      "file": "services/workshop/crapi/user/models.py",
+      "line": 26,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "medium",
+      "law": {
+        "act": [
+          "s.12"
+        ],
+        "rules": [
+          "Rule 14"
+        ],
+        "requirement": "Right to correction, completion, updating and erasure."
+      },
+      "penalty": {
+        "schedule_item": 7,
+        "provision": "any other provision of the Act or Rules",
+        "cap": "Rs 50 crore"
+      },
+      "severity": "medium",
+      "severity_reason": "Users cannot exercise a statutory right.",
+      "fix": "Add PATCH /me and an erasure request endpoint."
+    },
+    {
+      "id": "034f9c0bbe91",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "services/workshop/utils/mock_methods.py",
+      "line": 92,
+      "evidence": "Source excerpt omitted from the shared sample.",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "medium",
+      "severity_reason": "Found in a development or test file: lowered to medium, critical if the same value is used in production. (rule default: critical) Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    }
+  ]
+}

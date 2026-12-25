@@ -49,7 +49,7 @@ from scanner.config import PROJECT_ROOT, Settings, get_settings
 from scanner.detectors import DETECTORS, covered_rules
 from scanner.ingest import IngestError, remove_tree, repo_name, validate_git_url
 from scanner.models import Report
-from scanner.report.pdf_out import PdfUnavailable, render_pdf
+from scanner.report.pdf_out import PdfUnavailable, portable_pdf, render_pdf
 from scanner.rules_loader import load_rules
 
 MB = 1024 * 1024
@@ -79,7 +79,8 @@ class SpaFiles(StaticFiles):
 GONE = "this scan has expired or was deleted"
 
 
-def create_app(settings: Settings | None = None, frontend_dist: Path | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, frontend_dist: Path | None = None, *,
+               stateless: bool = False) -> FastAPI:
     settings = settings or get_settings()
     catalogue = load_rules(settings.rules_file)
     store = JobStore(settings.scan_ttl_minutes, settings.report_dir, settings.upload_dir)
@@ -87,6 +88,9 @@ def create_app(settings: Settings | None = None, frontend_dist: Path | None = No
 
     @contextlib.asynccontextmanager
     async def lifespan(_app: FastAPI):
+        if stateless:
+            yield
+            return
         async def sweeper() -> None:
             while True:
                 await asyncio.sleep(sweep_every)
@@ -140,6 +144,9 @@ def create_app(settings: Settings | None = None, frontend_dist: Path | None = No
 
     @app.post("/api/scan", status_code=202)
     async def start_scan(request: Request, background: BackgroundTasks) -> dict:
+        if stateless:
+            from backend.inline import scan_once
+            return await scan_once(request, settings, catalogue)
         settings.upload_dir.mkdir(parents=True, exist_ok=True)
         content_type = request.headers.get("content-type", "")
         if content_type.startswith("application/json"):
@@ -262,7 +269,8 @@ def create_app(settings: Settings | None = None, frontend_dist: Path | None = No
         filename = f"dpdp-sample-{name}.{fmt}"
         if fmt == "pdf":
             try:
-                pdf = render_pdf(Report.model_validate_json((folder / "report.json").read_bytes()), catalogue)
+                report = Report.model_validate_json((folder / "report.json").read_bytes())
+                pdf = portable_pdf(report) if stateless else render_pdf(report, catalogue)
             except PdfUnavailable as exc:
                 raise HTTPException(501, str(exc)) from None
             return Response(pdf, media_type="application/pdf",
@@ -273,7 +281,7 @@ def create_app(settings: Settings | None = None, frontend_dist: Path | None = No
         return FileResponse(folder / file_name, media_type=media_type, filename=filename)
 
     dist = frontend_dist or PROJECT_ROOT / "frontend" / "dist"
-    if dist.is_dir():  # production: one server for the UI and the API
+    if not stateless and dist.is_dir():  # production: one server for the UI and the API
         app.mount("/", SpaFiles(directory=dist, html=True), name="frontend")
     return app
 

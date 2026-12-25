@@ -1,0 +1,224 @@
+{
+  "tool": "DPDP Compliance Auditor",
+  "tool_version": "0.1.0",
+  "rules_version": "0.1.0",
+  "target": "Tiredful-API",
+  "generated_at": "2026-12-04T20:00:25.646528Z",
+  "files_scanned": 130,
+  "coverage": {
+    "files_by_kind": {
+      "other": 48,
+      "python": 48,
+      "templates": 17,
+      "javascript": 16,
+      "config": 1
+    },
+    "rules_checked": [
+      "DPDP-NOT-001",
+      "DPDP-CON-001",
+      "DPDP-CON-002",
+      "DPDP-CON-003",
+      "DPDP-CON-004",
+      "DPDP-CON-005",
+      "DPDP-CON-006",
+      "DPDP-SEC-001",
+      "DPDP-SEC-002",
+      "DPDP-SEC-003",
+      "DPDP-SEC-004",
+      "DPDP-SEC-005",
+      "DPDP-SEC-006",
+      "DPDP-SEC-007",
+      "DPDP-SEC-008",
+      "DPDP-SEC-009",
+      "DPDP-SEC-010",
+      "DPDP-TP-001",
+      "DPDP-TP-002",
+      "DPDP-BR-001",
+      "DPDP-RET-001",
+      "DPDP-RET-002",
+      "DPDP-RET-003",
+      "DPDP-CH-001",
+      "DPDP-CH-002",
+      "DPDP-RT-001",
+      "DPDP-RT-002",
+      "DPDP-RT-003"
+    ],
+    "rules_not_checked": []
+  },
+  "disclaimer": "Legal mapping is indicative, not legal advice. Code scanning cannot see contracts, privacy policies or offline processes.",
+  "summary": {
+    "total": 4,
+    "by_severity": {
+      "critical": 2,
+      "high": 2,
+      "medium": 0,
+      "low": 0,
+      "info": 0
+    },
+    "by_category": {
+      "Security": 4
+    },
+    "by_provision": {
+      "s.8(5)": 4,
+      "Rule 6(1)(b)": 4,
+      "Rule 6(1)(g)": 2
+    }
+  },
+  "findings": [
+    {
+      "id": "5543575808bc",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "Tiredful-API/Tiredful_API/settings.py",
+      "line": 33,
+      "evidence": "SECRET_KEY = 'han4********' [literal value for SECRET_KEY]",
+      "context": {
+        "start_line": 30,
+        "lines": [
+          "# See https://docs.djangoproject.com/en/1.11/howto/deployment/checklist/",
+          "",
+          "# SECURITY WARNING: keep the secret key used in production secret!",
+          "SECRET_KEY = 'han4********'",
+          "",
+          "# SECURITY WARNING: don't run with debug turned on in production!",
+          "DEBUG = True"
+        ]
+      },
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "38b7bce694e7",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "Tiredful-API/static/rest_framework/js/coreapi-0.1.0.js",
+      "line": 89,
+      "evidence": "options.credentials = '********'; [literal value for options.credentials]",
+      "context": {
+        "start_line": 86,
+        "lines": [
+          "  _createClass(SessionAuthentication, [{",
+          "    key: 'authenticate',",
+          "    value: function authenticate(options) {",
+          "      options.credentials = 'same-origin';",
+          "      if (this.csrfToken && !utils.csrfSafeMethod(options.method)) {",
+          "        options.headers[this.csrfHeaderName] = this.csrfToken;",
+          "      }"
+        ]
+      },
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "ee0ffecd6c5a",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "file",
+      "file": "Dockerfile",
+      "line": null,
+      "evidence": "No USER instruction after 'FROM alpine:3.9': the container runs as root",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "ba72b65ac4b3",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "line",
+      "file": "Tiredful-API/Tiredful_API/settings.py",
+      "line": 36,
+      "evidence": "DEBUG = True [debug mode switched on]",
+      "context": {
+        "start_line": 33,
+        "lines": [
+          "SECRET_KEY = 'han4********'",
+          "",
+          "# SECURITY WARNING: don't run with debug turned on in production!",
+          "DEBUG = True",
+          "",
+          "ALLOWED_HOSTS = ['*']",
+          ""
+        ]
+      },
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+/* Matched rules · transitions.dev Community Liquid Glass Sheet */
+.audit-glass-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse closest-side, #0003, transparent);
+  opacity: 0;
+  transform: scale(.96);
+  pointer-events: none;
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+.audit-glass-scrim[data-open=true] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-duration: 250ms;
+}
+
+/* Keep the landscape
+   outside the translating lens so the backdrop samples real scenery. */
+.audit-map {
+  --landscape-width: min(402px, 100%);
+  --landscape-height: min(570px, calc(100% - 119px));
+  --landscape-top: 58px;
+  --landscape-sky: min(68px, 10%);
+}
+.audit-landscape {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  right: 0;
+  top: var(--landscape-top);
+  width: var(--landscape-width);
+  height: var(--landscape-height);
+  border-radius: 26px;
+  background: linear-gradient(#0000, #0004), url("./sheet-slate.jpg") center / cover;
+  opacity: 0;
+  transition: opacity 150ms var(--ease-out);
+}
+.audit-landscape[data-open=true] { opacity: 1; transition-duration: 250ms; }
+.audit-map .audit-rail.audit-glass-sheet {
+  --stage-fg: white;
+  --stage-muted: #e4e5ea;
+  text-shadow: 0 1px 4px #000a;
+  top: calc(var(--landscape-top) + var(--landscape-sky));
+  right: 9px;
+  --stage-surface: #1a1a1a;
+  --stage-border: #ffffff24;
+  display: flex;
+  flex-direction: column;
+  contain: layout style;
+  /* The sheet itself samples the map. A child inside the opacity layer
+     would only sample the transparent surface of the sheet. */
+  backdrop-filter: blur(3px) saturate(160%);
+  will-change: transform, opacity;
+  width: calc(var(--landscape-width) - 18px);
+  height: calc(var(--landscape-height) - var(--landscape-sky) - 9px);
+  padding: 0 9px 10px;
+  color: var(--stage-fg);
+  border-radius: 28px;
+}
+.audit-map .audit-rail.audit-glass-sheet[data-dragging] { transition: none; }
+.audit-glass-material {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+  corner-shape: squircle;
+  background: var(--sheet-reflections, none) center / 100% 100%, linear-gradient(#0002, #0c0c104d), rgb(255 255 255 / 8%);
+  box-shadow: inset 1.5px 1.5px 1px -.5px #ffffff30, inset -1px -1px 1px #ffffff12,
+    inset 0 0 0 1px #ffffff24, 0 0 0 .5px #ffffff38, 0 18px 40px #0004;
+}
+.audit-glass-material::before, .audit-glass-material::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(70% 55% at 70% 30%, #ffffff0a, transparent 46%);
+  transition: opacity 240ms var(--panel-ease);
+}
+.audit-glass-material::after {
+  background: radial-gradient(circle, #fff, #ffffff18 48%, transparent 65%);
+  transform: scale(.65);
+  transition: opacity 160ms var(--panel-ease), transform 160ms var(--panel-ease);
+}
+.audit-glass-sheet:hover .audit-glass-material::before { opacity: 1; }
+.audit-glass-sheet:active .audit-glass-material::after { opacity: .11; transform: scale(1); }
+.audit-sheet-handle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 24px;
+  width: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.audit-sheet-handle:active { cursor: grabbing; }
+.audit-sheet-handle span { width: 36px; height: 5px; border-radius: 5px; background: #ffffffad; }
+.audit-rail-head, .audit-rule-toggle, .audit-rule-info > .between {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.audit-rail-head { justify-content: space-between; padding: 0 10px 9px 14px; }
+.audit-overview .audit-rail-head h2 { font: 550 1.07rem var(--font-sans); }
+.audit-rail-head h2 > span, .audit-rule-toggle b {
+  font-size: .84rem;
+  color: var(--stage-muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.audit-rail-head h2 > span {
+  border-radius: 20px;
+  background: #ffffff14;
+  padding: 2px 8px;
+}
+.audit-rule-scroll {
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff3b transparent;
+  overflow-anchor: none;
+  contain: layout paint;
+  border-radius: 19px;
+  opacity: 0;
+  transition: opacity 350ms var(--panel-ease);
+}
+.audit-glass-sheet[data-open=true] .audit-rule-scroll { opacity: 1; transition-duration: 400ms; }
+.audit-rule-highlight {
+  position: absolute;
+  inset: 0 0 auto;
+  opacity: 0;
+  border-radius: 16px;
+  background: #ffffff24;
+  box-shadow: inset 0 0 0 1px #ffffff26;
+  transition: transform 250ms var(--panel-ease), opacity 250ms var(--panel-ease), height 250ms var(--panel-ease);
+  pointer-events: none;
+}
+.audit-rule {
+  position: relative;
+  border-radius: 16px;
+  transition: background 200ms;
+}
+.audit-rule[data-expanded=true] { background: #08091045; }
+.audit-glass-sheet .icon-btn { color: white; }
+.audit-glass-sheet button { text-shadow: inherit; }
+.audit-rule .audit-fold { transition-duration: 300ms, 180ms; }
+.audit-rule-toggle {
+  width: 100%;
+  text-align: left;
+  min-height: 76px;
+  padding: 11px 12px;
+  border-radius: inherit;
+  transition: transform 150ms var(--panel-ease);
+}
+.audit-rule-toggle:active { transform: scale(.97); }
+.audit-rule-toggle:focus-visible { outline: 2px solid white; outline-offset: -2px; }
+.audit-glyph { flex: none; display: grid; place-items: center; width: 28px; }
+.audit-glyph svg { width: 20px; height: 20px; stroke-width: 1.65; color: #ededed; }
+.audit-rule-toggle small { display: block; color: var(--stage-muted); font-size: .77rem; }
+.audit-rule-toggle strong { display: block; margin-top: 2px; font-weight: 520; font-size: .92rem; line-height: 1.38; overflow-wrap: anywhere; }
+.audit-rule-toggle b { margin-left: auto; }
+.audit-rule-toggle > svg { width: 16px; height: 16px; color: var(--stage-muted); transition: transform 250ms var(--panel-ease); }
+.audit-rule-toggle[aria-expanded=true] > svg { transform: rotate(180deg); }
+.audit-rule-info { padding: 0 14px 14px; color: var(--stage-muted); font-size: .86rem; }
+.audit-rule-info .between { flex-wrap: wrap; padding: 11px 0; border-top: 1px solid var(--stage-border); }
+.audit-rule-info .chips span { color: #eee; border-color: var(--stage-border); font-size: .78rem; padding: 2px 7px; }
+.audit-rule-info p { margin: 12px 0; }
+.audit-rule-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.audit-rule-actions button {
+  flex: 1;
+  white-space: nowrap;
+  color: white;
+  background: #ffffff12;
+  border-radius: 12px;
+  padding: 10px;
+}
+.audit-rule-actions button:hover { background: #ffffff20; }
+.audit-rule-info button svg:last-child { margin-left: auto; transition: transform 250ms var(--panel-ease); }
+.audit-rule-info button:hover svg:last-child { transform: translate(2px, -1px); }
+
+@media (max-width: 760px) {
+  .audit-map { --landscape-top: 43px; --landscape-height: calc(100% - 102px); --landscape-sky: 6%; }
+  .audit-rule-toggle { gap: 7px; padding: 7px 8px; min-height: 62px; }
+  .audit-rule-info .between { padding: 6px 0; }
+  .audit-rule-info p { margin: 7px 0; }
+  .audit-rule-info { padding-bottom: 8px; }
+  .audit-rail-head { padding-bottom: 4px; }
+  .audit-glyph { width: 22px; }
+}
+@media (max-width: 375px) {
+  .audit-rule-info { padding-inline: 9px; }
+  .audit-rule-actions button { padding-inline: 7px; font-size: .81rem; gap: 5px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .audit-map .audit-rail.audit-glass-sheet { backdrop-filter: none; background: var(--stage-surface); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .audit-map .audit-rail.audit-glass-sheet, .audit-glass-scrim, .audit-rule-highlight { transition: none; }
+  .audit-map .audit-rail.audit-glass-sheet[data-open=true] { transform: none; }
+}

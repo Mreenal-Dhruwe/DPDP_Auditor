@@ -1,0 +1,15 @@
+{
+  "installCommand": "npm ci --prefix frontend --include=dev",
+  "buildCommand": "VITE_STATELESS=1 npm --prefix frontend run build",
+  "outputDirectory": "frontend/dist",
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 300,
+      "includeFiles": "{backend/**,scanner/**,rules/dpdp_rules.yml,samples/**}"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

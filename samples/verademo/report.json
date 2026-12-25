@@ -1,0 +1,410 @@
+{
+  "tool": "DPDP Compliance Auditor",
+  "tool_version": "0.1.0",
+  "rules_version": "0.1.0",
+  "target": "verademo",
+  "generated_at": "2026-12-04T19:59:56.289557Z",
+  "files_scanned": 114,
+  "coverage": {
+    "files_by_kind": {
+      "other": 102,
+      "config": 4,
+      "javascript": 4,
+      "sql": 3,
+      "templates": 1
+    },
+    "rules_checked": [
+      "DPDP-NOT-001",
+      "DPDP-CON-001",
+      "DPDP-CON-002",
+      "DPDP-CON-003",
+      "DPDP-CON-004",
+      "DPDP-CON-005",
+      "DPDP-CON-006",
+      "DPDP-SEC-001",
+      "DPDP-SEC-002",
+      "DPDP-SEC-003",
+      "DPDP-SEC-004",
+      "DPDP-SEC-005",
+      "DPDP-SEC-006",
+      "DPDP-SEC-007",
+      "DPDP-SEC-008",
+      "DPDP-SEC-009",
+      "DPDP-SEC-010",
+      "DPDP-TP-001",
+      "DPDP-TP-002",
+      "DPDP-BR-001",
+      "DPDP-RET-001",
+      "DPDP-RET-002",
+      "DPDP-RET-003",
+      "DPDP-CH-001",
+      "DPDP-CH-002",
+      "DPDP-RT-001",
+      "DPDP-RT-002",
+      "DPDP-RT-003"
+    ],
+    "rules_not_checked": []
+  },
+  "disclaimer": "Legal mapping is indicative, not legal advice. Code scanning cannot see contracts, privacy policies or offline processes.",
+  "summary": {
+    "total": 8,
+    "by_severity": {
+      "critical": 1,
+      "high": 5,
+      "medium": 1,
+      "low": 1,
+      "info": 0
+    },
+    "by_category": {
+      "Security": 6,
+      "Breach": 1,
+      "Rights": 1
+    },
+    "by_provision": {
+      "s.8(5)": 6,
+      "Rule 6(1)(a)": 4,
+      "Rule 6(1)(b)": 2,
+      "Rule 6(1)(g)": 1,
+      "s.8(6)": 1,
+      "Rule 7(1)": 1,
+      "Rule 7(2)": 1,
+      "s.8(9)": 1,
+      "s.8(10)": 1,
+      "s.13": 1,
+      "Rule 9": 1,
+      "Rule 14(3)": 1
+    }
+  },
+  "findings": [
+    {
+      "id": "944c36777252",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "app/src/main/java/com/veracode/verademo/utils/Constants.java",
+      "line": 13,
+      "evidence": "private final String JDBC_PASSWORD = \"********\"; [literal value for JDBC_PASSWORD]",
+      "context": {
+        "start_line": 10,
+        "lines": [
+          "\tprivate final String JDBC_DATABASE = \"blab\";",
+          "\tprivate final String JDBC_USER = \"blab\";",
+          "\t/* START EXAMPLE VULNERABILITY */",
+          "\tprivate final String JDBC_PASSWORD = \"********\";",
+          "\t/* END EXAMPLE VULNERABILITY */",
+          "",
+          "\tprivate String hostname;"
+        ]
+      },
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "ee0ffecd6c5a",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "file",
+      "file": "Dockerfile",
+      "line": null,
+      "evidence": "No USER instruction after 'FROM mariadb:10.6.2': the container runs as root",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "2312c41c330d",
+      "rule_id": "DPDP-SEC-002",
+      "title": "Personal data stored in plaintext",
+      "category": "Security",
+      "scope": "line",
+      "file": "app/src/main/resources/blab_schema.sql",
+      "line": 74,
+      "evidence": "`password` varchar(100) DEFAULT NULL, [users.password stored as VARCHAR]",
+      "context": {
+        "start_line": 71,
+        "lines": [
+          "/*!40101 SET character_set_client = utf8 */;",
+          "CREATE TABLE `users` (",
+          "  `username` varchar(100) NOT NULL,",
+          "  `password` varchar(100) DEFAULT NULL,",
+          "  `password_hint` varchar(100) DEFAULT NULL,",
+          "  `created_at` datetime DEFAULT NULL,",
+          "  `last_login` datetime DEFAULT NULL,"
+        ]
+      },
+      "pii": [
+        "password"
+      ],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(a)"
+        ],
+        "requirement": "Encryption, obfuscation, masking or virtual tokens."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "A database leak exposes the data directly.",
+      "fix": "Encrypt sensitive columns at the field level, or store tokens instead of raw values."
+    },
+    {
+      "id": "6533924264c2",
+      "rule_id": "DPDP-SEC-002",
+      "title": "Personal data stored in plaintext",
+      "category": "Security",
+      "scope": "line",
+      "file": "app/src/main/resources/blab_schema.sql",
+      "line": 75,
+      "evidence": "`password_hint` varchar(100) DEFAULT NULL, [users.password_hint stored as VARCHAR]",
+      "context": {
+        "start_line": 72,
+        "lines": [
+          "CREATE TABLE `users` (",
+          "  `username` varchar(100) NOT NULL,",
+          "  `password` varchar(100) DEFAULT NULL,",
+          "  `password_hint` varchar(100) DEFAULT NULL,",
+          "  `created_at` datetime DEFAULT NULL,",
+          "  `last_login` datetime DEFAULT NULL,",
+          "  `real_name` varchar(100) DEFAULT NULL,"
+        ]
+      },
+      "pii": [
+        "password"
+      ],
+      "confidence": "medium",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(a)"
+        ],
+        "requirement": "Encryption, obfuscation, masking or virtual tokens."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "A database leak exposes the data directly.",
+      "fix": "Encrypt sensitive columns at the field level, or store tokens instead of raw values."
+    },
+    {
+      "id": "790e3f0ffbdc",
+      "rule_id": "DPDP-SEC-002",
+      "title": "Personal data stored in plaintext",
+      "category": "Security",
+      "scope": "line",
+      "file": "db/1_blab.sql",
+      "line": 104,
+      "evidence": "`password` varchar(100) DEFAULT NULL, [users.password stored as VARCHAR]",
+      "context": {
+        "start_line": 101,
+        "lines": [
+          "/*!40101 SET character_set_client = utf8 */;",
+          "CREATE TABLE `users` (",
+          "  `username` varchar(100) NOT NULL,",
+          "  `password` varchar(100) DEFAULT NULL,",
+          "  `password_hint` varchar(100) DEFAULT NULL,",
+          "  `created_at` datetime DEFAULT NULL,",
+          "  `last_login` datetime DEFAULT NULL,"
+        ]
+      },
+      "pii": [
+        "password"
+      ],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(a)"
+        ],
+        "requirement": "Encryption, obfuscation, masking or virtual tokens."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "A database leak exposes the data directly.",
+      "fix": "Encrypt sensitive columns at the field level, or store tokens instead of raw values."
+    },
+    {
+      "id": "46ab47558718",
+      "rule_id": "DPDP-SEC-002",
+      "title": "Personal data stored in plaintext",
+      "category": "Security",
+      "scope": "line",
+      "file": "db/1_blab.sql",
+      "line": 105,
+      "evidence": "`password_hint` varchar(100) DEFAULT NULL, [users.password_hint stored as VARCHAR]",
+      "context": {
+        "start_line": 102,
+        "lines": [
+          "CREATE TABLE `users` (",
+          "  `username` varchar(100) NOT NULL,",
+          "  `password` varchar(100) DEFAULT NULL,",
+          "  `password_hint` varchar(100) DEFAULT NULL,",
+          "  `created_at` datetime DEFAULT NULL,",
+          "  `last_login` datetime DEFAULT NULL,",
+          "  `real_name` varchar(100) DEFAULT NULL,"
+        ]
+      },
+      "pii": [
+        "password"
+      ],
+      "confidence": "medium",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(a)"
+        ],
+        "requirement": "Encryption, obfuscation, masking or virtual tokens."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "A database leak exposes the data directly.",
+      "fix": "Encrypt sensitive columns at the field level, or store tokens instead of raw values."
+    },
+    {
+      "id": "7ae0a61f29cf",
+      "rule_id": "DPDP-BR-001",
+      "title": "No breach notification mechanism",
+      "category": "Breach",
+      "scope": "project",
+      "file": "app/src/main/resources/blab_schema.sql",
+      "line": 72,
+      "evidence": "Personal data is held (e.g. table users) but nothing in the project handles a breach: no incident module, no user or Board notification, no alert hook; verify manually: the breach process may be run outside the code",
+      "context": {
+        "start_line": 69,
+        "lines": [
+          "DROP TABLE IF EXISTS `users`;",
+          "/*!40101 SET @saved_cs_client     = @@character_set_client */;",
+          "/*!40101 SET character_set_client = utf8 */;",
+          "CREATE TABLE `users` (",
+          "  `username` varchar(100) NOT NULL,",
+          "  `password` varchar(100) DEFAULT NULL,",
+          "  `password_hint` varchar(100) DEFAULT NULL,"
+        ]
+      },
+      "pii": [],
+      "confidence": "low",
+      "law": {
+        "act": [
+          "s.8(6)"
+        ],
+        "rules": [
+          "Rule 7(1)",
+          "Rule 7(2)"
+        ],
+        "requirement": "Inform affected users without delay; send the Board a detailed report within 72 hours."
+      },
+      "penalty": {
+        "schedule_item": 2,
+        "provision": "s.8(6) breach intimation",
+        "cap": "Rs 200 crore"
+      },
+      "severity": "medium",
+      "severity_reason": "Process often lives outside code; absence is a signal, not proof.",
+      "fix": "Add an incident module that can notify affected users and generate the Board report."
+    },
+    {
+      "id": "96b646562af8",
+      "rule_id": "DPDP-RT-003",
+      "title": "No grievance mechanism or contact published",
+      "category": "Rights",
+      "scope": "project",
+      "file": "app/src/main/resources/blab_schema.sql",
+      "line": 72,
+      "evidence": "No grievance, complaint or contact route or page, and no grievance officer, DPO or privacy@ contact in the pages (personal data is held, e.g. table users)",
+      "context": {
+        "start_line": 69,
+        "lines": [
+          "DROP TABLE IF EXISTS `users`;",
+          "/*!40101 SET @saved_cs_client     = @@character_set_client */;",
+          "/*!40101 SET character_set_client = utf8 */;",
+          "CREATE TABLE `users` (",
+          "  `username` varchar(100) NOT NULL,",
+          "  `password` varchar(100) DEFAULT NULL,",
+          "  `password_hint` varchar(100) DEFAULT NULL,"
+        ]
+      },
+      "pii": [],
+      "confidence": "medium",
+      "law": {
+        "act": [
+          "s.8(9)",
+          "s.8(10)",
+          "s.13"
+        ],
+        "rules": [
+          "Rule 9",
+          "Rule 14(3)"
+        ],
+        "requirement": "Publish a contact for processing questions; respond to grievances within 90 days."
+      },
+      "penalty": {
+        "schedule_item": 7,
+        "provision": "any other provision of the Act or Rules",
+        "cap": "Rs 50 crore"
+      },
+      "severity": "low",
+      "severity_reason": "Often handled outside the app; verify manually.",
+      "fix": "Add a grievance form with tracking and a published DPO/contact page."
+    }
+  ]
+}

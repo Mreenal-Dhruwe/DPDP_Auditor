@@ -2,21 +2,30 @@
 // GET /api/samples. They are NOT the visitor's scans, never expire and are never loaded
 // unless the visitor opens one from here (or from the landing page).
 
-import { ArrowRight, Library } from "lucide-react";
-import { useEffect, useState } from "react";
+import { animate, stagger } from "motion";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { ApiError, getSamples, type SampleInfo } from "../api";
-import { Heading, Notice, SeverityBadge } from "../components/ui";
-import { formatDate } from "../lib/findings";
+import { SampleReportCard } from "../components/SampleReportCard";
+import { Heading, LoadingStatus, Notice } from "../components/ui";
 import { SEVERITIES } from "../types/contract";
+
+function compareSeverity(a: SampleInfo, b: SampleInfo) {
+  for (const severity of SEVERITIES) {
+    const difference = b.by_severity[severity] - a.by_severity[severity];
+    if (difference !== 0) return difference;
+  }
+  return a.target.localeCompare(b.target);
+}
 
 export function SamplesIndex() {
   const [samples, setSamples] = useState<SampleInfo[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const grid = useRef<HTMLUListElement>(null);
   useEffect(() => {
     let live = true;
     getSamples().then(
-      (list) => live && setSamples(list),
+      (list) => live && setSamples([...list].sort(compareSeverity)),
       (e: unknown) => live && setError(e instanceof ApiError ? e.message : String(e)),
     );
     return () => {
@@ -24,8 +33,34 @@ export function SamplesIndex() {
     };
   }, []);
 
+  useLayoutEffect(() => {
+    const list = grid.current;
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    if (!list || preference.matches) return;
+
+    // Shuffle the animation targets while keeping the reading and tab order.
+    const cards = Array.from(list.querySelectorAll<HTMLLIElement>(":scope > li"));
+    for (let i = cards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cards[i], cards[j]] = [cards[j], cards[i]];
+    }
+    cards.forEach((card) => {
+      card.style.opacity = "0";
+      card.style.transform = "scale(0)";
+    });
+    const entrance = animate(cards, { opacity: [0, 1], scale: [0, 1] }, {
+      type: "spring", bounce: 0.4, duration: 0.38, delay: stagger(0.04),
+    });
+    const syncMotion = () => { if (preference.matches) entrance.complete(); };
+    preference.addEventListener("change", syncMotion);
+    return () => {
+      preference.removeEventListener("change", syncMotion);
+      entrance.cancel();
+    };
+  }, [samples]);
+
   return (
-    <section className="page arrive">
+    <section className="page saved-samples arrive">
       <Heading
         eyebrow="Saved samples"
         title="Saved sample reports"
@@ -36,33 +71,11 @@ export function SamplesIndex() {
           {error}
         </Notice>
       )}
-      {!error && samples === null && <div className="skeleton" style={{ height: 150 }} aria-busy="true" />}
+      {!error && samples === null && <LoadingStatus label="Loading saved samples…" />}
       {samples?.length === 0 && <Notice title="No saved samples">This server has no saved sample reports.</Notice>}
       {samples && samples.length > 0 && (
-        <ul className="samplecards">
-          {samples.map((s) => (
-            <li key={s.id}>
-              <Link to={`/samples/${s.name}`} className="samplecard">
-                <span className="chip">
-                  <Library aria-hidden="true" /> Saved sample, not your scan
-                </span>
-                <strong>{s.target}</strong>
-                <span className="tabular samplemeta">
-                  {s.total} findings · saved {formatDate(s.generated_at)}
-                </span>
-                <span className="samplesev">
-                  {SEVERITIES.filter((sev) => s.by_severity[sev]).map((sev) => (
-                    <span key={sev} className="tabular">
-                      <SeverityBadge severity={sev} /> {s.by_severity[sev]}
-                    </span>
-                  ))}
-                </span>
-                <span className="open">
-                  Open the saved report <ArrowRight aria-hidden="true" />
-                </span>
-              </Link>
-            </li>
-          ))}
+        <ul ref={grid} className="samplecards">
+          {samples.map((sample) => <SampleReportCard key={sample.id} sample={sample} />)}
         </ul>
       )}
       <p className="footnote">

@@ -1,4 +1,4 @@
-// Small toast queue: review moves (with Undo) and download errors. Announced politely.
+// Small toast queue: review moves with Undo. Announced politely.
 
 import { CircleCheck } from "lucide-react";
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";

@@ -25,7 +25,7 @@ export function ReviewSelect({ id, title, compact = false }: { id: string; title
       onChange={(e) => moveWithUndo(id, title, e.target.value as ReviewStatus)}
     >
       {STATUSES.map((s) => (
-        <option key={s}>{s}</option>
+        <option key={s} value={s}>{s}</option>
       ))}
     </select>
   );

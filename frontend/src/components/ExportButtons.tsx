@@ -1,14 +1,15 @@
 // Report downloads from the server (GET /api/scan/{id}/report.{fmt}). Fetched first, so a
 // server answer such as "PDF needs Pango" (501) is shown instead of a broken download.
 
-import { Download, LoaderCircle } from "lucide-react";
+import { Download } from "lucide-react";
 import { useState } from "react";
 import { ApiError, canExport, downloadReport, EXPORT_FORMATS, type ExportFormat } from "../api";
+import { LoadingSpinner } from "./ui";
 
 const LABEL: Record<ExportFormat, string> = { html: "HTML", pdf: "PDF", sarif: "SARIF", json: "JSON" };
 const HINT: Record<ExportFormat, string> = {
   html: "Self-contained report to open in a browser or share",
-  pdf: "Printable report (the server needs WeasyPrint's Pango libraries; the Docker image has them)",
+  pdf: "Download a printable report",
   sarif: "SARIF 2.1.0 for GitHub code scanning and IDEs",
   json: "The master report.json",
 };
@@ -41,9 +42,10 @@ export function ExportButtons({ scanId, target }: { scanId: string; target: stri
               className="btn secondary small"
               onClick={() => download(format)}
               disabled={!available || busy !== null}
+              aria-busy={busy === format}
               title={available ? HINT[format] : "Run a real scan to export this format"}
             >
-              {busy === format ? <LoaderCircle className="spin" aria-hidden="true" /> : <Download aria-hidden="true" />}
+              {busy === format ? <LoadingSpinner /> : <Download aria-hidden="true" />}
               {LABEL[format]}
             </button>
           );

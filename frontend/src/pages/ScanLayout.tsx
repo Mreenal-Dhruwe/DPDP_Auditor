@@ -42,24 +42,9 @@ export function ScanLayout() {
   return (
     <Context.Provider value={{ scanId, report }}>
       <ReviewProvider key={scanId} scanId={scanId} findingIds={report.findings.map((f) => f.id)}>
-        {saved && <SampleBanner name={name} />}
         <Outlet />
       </ReviewProvider>
     </Context.Provider>
-  );
-}
-
-/** Shown on every screen of a saved sample, so it can never be mistaken for the visitor's scan. */
-function SampleBanner({ name }: { name: string }) {
-  return (
-    <div className="samplebanner" role="note">
-      <b>Saved sample, not your scan.</b>
-      <span>
-        A report saved earlier from the scanner command line ({name}). Nothing from your code is in it, it never expires, and nothing you do here
-        changes it.
-      </span>
-      <Link to="/scan">Run your own scan</Link>
-    </div>
   );
 }
 
@@ -85,7 +70,7 @@ export function ReportError({ scanId, status, message }: { scanId: string; statu
         {sample && gone
           ? "There is no saved sample with that name. Saved samples are listed on the saved samples page."
           : gone
-            ? "Scans belong to the tab that started them. They are cleared when you reload or leave, and the server deletes them 30 minutes after they were created. Start a new scan, or open a saved sample."
+            ? "Scans belong to the tab that started them. They expire after 30 minutes or when you reload or leave. Start a new scan, or open a saved sample."
             : message}
       </Notice>
       <div className="formactions">

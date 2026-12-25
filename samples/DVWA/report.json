@@ -1,0 +1,793 @@
+{
+  "tool": "DPDP Compliance Auditor",
+  "tool_version": "0.1.0",
+  "rules_version": "0.1.0",
+  "target": "DVWA",
+  "generated_at": "2026-12-04T19:59:58.873290Z",
+  "files_scanned": 250,
+  "coverage": {
+    "files_by_kind": {
+      "other": 223,
+      "config": 11,
+      "javascript": 9,
+      "sql": 5,
+      "python": 1,
+      "templates": 1
+    },
+    "rules_checked": [
+      "DPDP-NOT-001",
+      "DPDP-CON-001",
+      "DPDP-CON-002",
+      "DPDP-CON-003",
+      "DPDP-CON-004",
+      "DPDP-CON-005",
+      "DPDP-CON-006",
+      "DPDP-SEC-001",
+      "DPDP-SEC-002",
+      "DPDP-SEC-003",
+      "DPDP-SEC-004",
+      "DPDP-SEC-005",
+      "DPDP-SEC-006",
+      "DPDP-SEC-007",
+      "DPDP-SEC-008",
+      "DPDP-SEC-009",
+      "DPDP-SEC-010",
+      "DPDP-TP-001",
+      "DPDP-TP-002",
+      "DPDP-BR-001",
+      "DPDP-RET-001",
+      "DPDP-RET-002",
+      "DPDP-RET-003",
+      "DPDP-CH-001",
+      "DPDP-CH-002",
+      "DPDP-RT-001",
+      "DPDP-RT-002",
+      "DPDP-RT-003"
+    ],
+    "rules_not_checked": []
+  },
+  "disclaimer": "Legal mapping is indicative, not legal advice. Code scanning cannot see contracts, privacy policies or offline processes.",
+  "summary": {
+    "total": 17,
+    "by_severity": {
+      "critical": 4,
+      "high": 10,
+      "medium": 1,
+      "low": 2,
+      "info": 0
+    },
+    "by_category": {
+      "Security": 9,
+      "Retention": 5,
+      "Breach": 1,
+      "Consent": 1,
+      "Rights": 1
+    },
+    "by_provision": {
+      "s.8(5)": 9,
+      "Rule 6(1)(b)": 5,
+      "s.8(7)": 5,
+      "s.12(3)": 5,
+      "Rule 8": 5,
+      "Rule 6(1)(a)": 4,
+      "Rule 6(1)(g)": 1,
+      "s.8(6)": 1,
+      "Rule 7(1)": 1,
+      "Rule 7(2)": 1,
+      "s.6(3)": 1,
+      "s.8(9)": 1,
+      "s.8(10)": 1,
+      "s.13": 1,
+      "Rule 9": 1,
+      "Rule 14(3)": 1
+    }
+  },
+  "findings": [
+    {
+      "id": "b99cfc1f8b2d",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "compose.yml",
+      "line": 34,
+      "evidence": "- MYSQL_PASSWORD=******** [literal value for MYSQL_PASSWORD]",
+      "context": {
+        "start_line": 31,
+        "lines": [
+          "      - MYSQL_ROOT_PASSWORD=********",
+          "      - MYSQL_DATABASE=dvwa",
+          "      - MYSQL_USER=dvwa",
+          "      - MYSQL_PASSWORD=********",
+          "    volumes:",
+          "      - dvwa:/var/lib/mysql",
+          "    networks:"
+        ]
+      },
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "edcf21eafffa",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "vulnerabilities/api/src/Token.php",
+      "line": 10,
+      "evidence": "private const ENCRYPTION_KEY = \"********\"; [literal value for ENCRYPTION_KEY]",
+      "context": {
+        "start_line": 7,
+        "lines": [
+          "#[OAT\\Schema(required: ['token'])]",
+          "class Token {",
+          "\tprivate const ENCRYPTION_CIPHER = \"aes-128-gcm\";",
+          "\tprivate const ENCRYPTION_KEY = \"Paintbrush\";",
+          "",
+          "    # Not sure if this is needed",
+          "    #[OAT\\Property(example: \"11111\")]"
+        ]
+      },
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "d011b05db9b3",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "vulnerabilities/cryptography/source/token_library_high.php",
+      "line": 37,
+      "evidence": "$token = \"********\"; [literal value for token]",
+      "context": {
+        "start_line": 34,
+        "lines": [
+          "// the function can print the data used to create the token",
+          "",
+          "function create_token ($debug = false) {",
+          "\t$token = \"********\";",
+          "",
+          "\tif ($debug) {",
+          "\t\tprint \"Clear text token: \"********\"\\n\";"
+        ]
+      },
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "49c85774428e",
+      "rule_id": "DPDP-SEC-004",
+      "title": "Hardcoded secrets or credentials",
+      "category": "Security",
+      "scope": "line",
+      "file": "vulnerabilities/cryptography/source/token_library_impossible.php",
+      "line": 40,
+      "evidence": "$token = \"********\"; [literal value for token]",
+      "context": {
+        "start_line": 37,
+        "lines": [
+          "// the function can print the data used to create the token",
+          "",
+          "function create_token () {",
+          "\t$token = \"********\";",
+          "\t$iv = openssl_random_pseudo_bytes(12, $cstrong);",
+          "",
+          "\t$e = encrypt ($token, $iv);"
+        ]
+      },
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)"
+        ],
+        "requirement": "Measures to control access to computer resources."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "critical",
+      "severity_reason": "Anyone with repo access can reach the systems that hold personal data.",
+      "fix": "Move secrets to a secret manager or environment, rotate exposed keys, add .env to .gitignore."
+    },
+    {
+      "id": "ee0ffecd6c5a",
+      "rule_id": "DPDP-SEC-008",
+      "title": "Insecure infrastructure configuration",
+      "category": "Security",
+      "scope": "file",
+      "file": "Dockerfile",
+      "line": null,
+      "evidence": "No USER instruction after 'FROM docker.io/library/php:8-apache': the container runs as root",
+      "context": null,
+      "pii": [],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(b)",
+          "Rule 6(1)(g)"
+        ],
+        "requirement": "Access control and appropriate technical and organisational measures."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Raises the chance and impact of a breach of stored personal data.",
+      "fix": "Run as non-root, disable debug in production, restrict CORS, enforce TLS, block public buckets."
+    },
+    {
+      "id": "b8c5b3fb27c8",
+      "rule_id": "DPDP-RET-001",
+      "title": "Personal data with no erase or anonymise path",
+      "category": "Retention",
+      "scope": "line",
+      "file": "database/bac_setup.sql",
+      "line": 15,
+      "evidence": "CREATE TABLE IF NOT EXISTS security_log ( [table security_log holds ip_address; no code deletes or anonymises it]",
+      "context": {
+        "start_line": 12,
+        "lines": [
+          ") ENGINE=InnoDB;",
+          "",
+          "-- Table for security logging (unauthorized attempts)",
+          "CREATE TABLE IF NOT EXISTS security_log (",
+          "    id INT AUTO_INCREMENT PRIMARY KEY,",
+          "    user_id INT NOT NULL,",
+          "    target_id INT NOT NULL,"
+        ]
+      },
+      "pii": [
+        "ip_address"
+      ],
+      "confidence": "medium",
+      "law": {
+        "act": [
+          "s.8(7)",
+          "s.12(3)"
+        ],
+        "rules": [
+          "Rule 8"
+        ],
+        "requirement": "Erase personal data on withdrawal or once the purpose is served, unless law requires retention."
+      },
+      "penalty": {
+        "schedule_item": 7,
+        "provision": "any other provision of the Act or Rules",
+        "cap": "Rs 50 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Data is kept indefinitely and erasure requests cannot be honoured.",
+      "fix": "Add erasure/anonymisation jobs and an erasure endpoint, respecting legal holds."
+    },
+    {
+      "id": "f0af4b68896b",
+      "rule_id": "DPDP-RET-001",
+      "title": "Personal data with no erase or anonymise path",
+      "category": "Retention",
+      "scope": "line",
+      "file": "database/create_mssql_db.sql",
+      "line": 9,
+      "evidence": "CREATE TABLE users (user_id INT PRIMARY KEY,first_name VARCHAR(15),last_name VARCHAR(15), [user] VARCHAR(15), password VARCHAR(32),avatar VARCHAR(70), last_login DATETIME, failed_login INT); [table users holds full_name, password; no code deletes or anonymises it]",
+      "context": {
+        "start_line": 6,
+        "lines": [
+          "",
+          "USE dvwa;",
+          "",
+          "CREATE TABLE users (user_id INT PRIMARY KEY,first_name VARCHAR(15),last_name VARCHAR(15), [user] VARCHAR(15), password VARCHAR(32),avatar VARCHAR(70), last_login DATETIME, failed_login INT);",
+          "",
+          "INSERT INTO users VALUES ('1','admin','admin','admin',CONVERT(NVARCHAR(32),HashBytes('MD5', 'password'),2),'admin.jpg', GETUTCDATE(), '0'), ('2','Gordon','Brown','gordonb',CONVERT(NVARCHAR(32),Hash...",
+          ""
+        ]
+      },
+      "pii": [
+        "full_name",
+        "password"
+      ],
+      "confidence": "medium",
+      "law": {
+        "act": [
+          "s.8(7)",
+          "s.12(3)"
+        ],
+        "rules": [
+          "Rule 8"
+        ],
+        "requirement": "Erase personal data on withdrawal or once the purpose is served, unless law requires retention."
+      },
+      "penalty": {
+        "schedule_item": 7,
+        "provision": "any other provision of the Act or Rules",
+        "cap": "Rs 50 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Data is kept indefinitely and erasure requests cannot be honoured.",
+      "fix": "Add erasure/anonymisation jobs and an erasure endpoint, respecting legal holds."
+    },
+    {
+      "id": "84639894798c",
+      "rule_id": "DPDP-SEC-002",
+      "title": "Personal data stored in plaintext",
+      "category": "Security",
+      "scope": "line",
+      "file": "database/create_mssql_db.sql",
+      "line": 9,
+      "evidence": "CREATE TABLE users (user_id INT PRIMARY KEY,first_name VARCHAR(15),last_name VARCHAR(15), [user] VARCHAR(15), password VARCHAR(32),avatar VARCHAR(70), last_login DATETIME, failed_login INT); [users.password stored as VARCHAR]",
+      "context": {
+        "start_line": 6,
+        "lines": [
+          "",
+          "USE dvwa;",
+          "",
+          "CREATE TABLE users (user_id INT PRIMARY KEY,first_name VARCHAR(15),last_name VARCHAR(15), [user] VARCHAR(15), password VARCHAR(32),avatar VARCHAR(70), last_login DATETIME, failed_login INT);",
+          "",
+          "INSERT INTO users VALUES ('1','admin','admin','admin',CONVERT(NVARCHAR(32),HashBytes('MD5', 'password'),2),'admin.jpg', GETUTCDATE(), '0'), ('2','Gordon','Brown','gordonb',CONVERT(NVARCHAR(32),Hash...",
+          ""
+        ]
+      },
+      "pii": [
+        "password"
+      ],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(a)"
+        ],
+        "requirement": "Encryption, obfuscation, masking or virtual tokens."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "A database leak exposes the data directly.",
+      "fix": "Encrypt sensitive columns at the field level, or store tokens instead of raw values."
+    },
+    {
+      "id": "71fcb0dcbff1",
+      "rule_id": "DPDP-RET-001",
+      "title": "Personal data with no erase or anonymise path",
+      "category": "Retention",
+      "scope": "line",
+      "file": "database/create_oracle_db.sql",
+      "line": 3,
+      "evidence": "CREATE TABLE users ( [table users holds full_name, password; no code deletes or anonymises it]",
+      "context": {
+        "start_line": 1,
+        "lines": [
+          "/* Create a copy of the database and contents in Oracle */",
+          "",
+          "CREATE TABLE users (",
+          "user_id NUMBER NOT NULL,",
+          "first_name varchar(20) DEFAULT NULL,",
+          "last_name varchar(20) DEFAULT NULL,"
+        ]
+      },
+      "pii": [
+        "full_name",
+        "password"
+      ],
+      "confidence": "medium",
+      "law": {
+        "act": [
+          "s.8(7)",
+          "s.12(3)"
+        ],
+        "rules": [
+          "Rule 8"
+        ],
+        "requirement": "Erase personal data on withdrawal or once the purpose is served, unless law requires retention."
+      },
+      "penalty": {
+        "schedule_item": 7,
+        "provision": "any other provision of the Act or Rules",
+        "cap": "Rs 50 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Data is kept indefinitely and erasure requests cannot be honoured.",
+      "fix": "Add erasure/anonymisation jobs and an erasure endpoint, respecting legal holds."
+    },
+    {
+      "id": "3bf974712a9a",
+      "rule_id": "DPDP-SEC-002",
+      "title": "Personal data stored in plaintext",
+      "category": "Security",
+      "scope": "line",
+      "file": "database/create_oracle_db.sql",
+      "line": 8,
+      "evidence": "password varchar(20) DEFAULT NULL, [users.password stored as VARCHAR]",
+      "context": {
+        "start_line": 5,
+        "lines": [
+          "first_name varchar(20) DEFAULT NULL,",
+          "last_name varchar(20) DEFAULT NULL,",
+          "\"user\" varchar(20) DEFAULT NULL,",
+          "password varchar(20) DEFAULT NULL,",
+          "avatar varchar(20) DEFAULT NULL,",
+          "last_login TIMESTAMP,",
+          "failed_login NUMBER,"
+        ]
+      },
+      "pii": [
+        "password"
+      ],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(a)"
+        ],
+        "requirement": "Encryption, obfuscation, masking or virtual tokens."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "A database leak exposes the data directly.",
+      "fix": "Encrypt sensitive columns at the field level, or store tokens instead of raw values."
+    },
+    {
+      "id": "c0db3b6844bc",
+      "rule_id": "DPDP-RET-001",
+      "title": "Personal data with no erase or anonymise path",
+      "category": "Retention",
+      "scope": "line",
+      "file": "database/create_postgresql_db.sql",
+      "line": 1,
+      "evidence": "CREATE TABLE users (user_id INT PRIMARY KEY,first_name VARCHAR(15),last_name VARCHAR(15), \"user\" VARCHAR(15), password VARCHAR(32),avatar VARCHAR(70), last_login timestamp, failed_login INT); [table users holds full_name, password; no code deletes or anonymises it]",
+      "context": {
+        "start_line": 1,
+        "lines": [
+          "CREATE TABLE users (user_id INT PRIMARY KEY,first_name VARCHAR(15),last_name VARCHAR(15), \"user\" VARCHAR(15), password VARCHAR(32),avatar VARCHAR(70), last_login timestamp, failed_login INT);",
+          "",
+          "INSERT INTO users VALUES ('1','admin','admin','admin',MD5('password'),'admin.jpg', CURRENT_TIMESTAMP, '0'),('2','Gordon','Brown','gordonb',MD5('abc123'),'gordonb.jpg', CURRENT_TIMESTAMP, '0'), ('3'...",
+          ""
+        ]
+      },
+      "pii": [
+        "full_name",
+        "password"
+      ],
+      "confidence": "medium",
+      "law": {
+        "act": [
+          "s.8(7)",
+          "s.12(3)"
+        ],
+        "rules": [
+          "Rule 8"
+        ],
+        "requirement": "Erase personal data on withdrawal or once the purpose is served, unless law requires retention."
+      },
+      "penalty": {
+        "schedule_item": 7,
+        "provision": "any other provision of the Act or Rules",
+        "cap": "Rs 50 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Data is kept indefinitely and erasure requests cannot be honoured.",
+      "fix": "Add erasure/anonymisation jobs and an erasure endpoint, respecting legal holds."
+    },
+    {
+      "id": "048eee6bcb59",
+      "rule_id": "DPDP-SEC-002",
+      "title": "Personal data stored in plaintext",
+      "category": "Security",
+      "scope": "line",
+      "file": "database/create_postgresql_db.sql",
+      "line": 1,
+      "evidence": "CREATE TABLE users (user_id INT PRIMARY KEY,first_name VARCHAR(15),last_name VARCHAR(15), \"user\" VARCHAR(15), password VARCHAR(32),avatar VARCHAR(70), last_login timestamp, failed_login INT); [users.password stored as VARCHAR]",
+      "context": {
+        "start_line": 1,
+        "lines": [
+          "CREATE TABLE users (user_id INT PRIMARY KEY,first_name VARCHAR(15),last_name VARCHAR(15), \"user\" VARCHAR(15), password VARCHAR(32),avatar VARCHAR(70), last_login timestamp, failed_login INT);",
+          "",
+          "INSERT INTO users VALUES ('1','admin','admin','admin',MD5('password'),'admin.jpg', CURRENT_TIMESTAMP, '0'),('2','Gordon','Brown','gordonb',MD5('abc123'),'gordonb.jpg', CURRENT_TIMESTAMP, '0'), ('3'...",
+          ""
+        ]
+      },
+      "pii": [
+        "password"
+      ],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(a)"
+        ],
+        "requirement": "Encryption, obfuscation, masking or virtual tokens."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "A database leak exposes the data directly.",
+      "fix": "Encrypt sensitive columns at the field level, or store tokens instead of raw values."
+    },
+    {
+      "id": "f23361087f4b",
+      "rule_id": "DPDP-RET-001",
+      "title": "Personal data with no erase or anonymise path",
+      "category": "Retention",
+      "scope": "line",
+      "file": "database/create_sqlite_db.sql",
+      "line": 1,
+      "evidence": "CREATE TABLE `users` ( [table users holds full_name, password; no code deletes or anonymises it]",
+      "context": {
+        "start_line": 1,
+        "lines": [
+          "CREATE TABLE `users` (",
+          "`user_id` int NOT NULL,",
+          "`first_name` text DEFAULT NULL,",
+          "`last_name` text DEFAULT NULL,"
+        ]
+      },
+      "pii": [
+        "full_name",
+        "password"
+      ],
+      "confidence": "medium",
+      "law": {
+        "act": [
+          "s.8(7)",
+          "s.12(3)"
+        ],
+        "rules": [
+          "Rule 8"
+        ],
+        "requirement": "Erase personal data on withdrawal or once the purpose is served, unless law requires retention."
+      },
+      "penalty": {
+        "schedule_item": 7,
+        "provision": "any other provision of the Act or Rules",
+        "cap": "Rs 50 crore"
+      },
+      "severity": "high",
+      "severity_reason": "Data is kept indefinitely and erasure requests cannot be honoured.",
+      "fix": "Add erasure/anonymisation jobs and an erasure endpoint, respecting legal holds."
+    },
+    {
+      "id": "d2c5e02e88cf",
+      "rule_id": "DPDP-SEC-002",
+      "title": "Personal data stored in plaintext",
+      "category": "Security",
+      "scope": "line",
+      "file": "database/create_sqlite_db.sql",
+      "line": 6,
+      "evidence": "`password` text DEFAULT NULL, [users.password stored as TEXT]",
+      "context": {
+        "start_line": 3,
+        "lines": [
+          "`first_name` text DEFAULT NULL,",
+          "`last_name` text DEFAULT NULL,",
+          "`user` text DEFAULT NULL,",
+          "`password` text DEFAULT NULL,",
+          "`avatar` text DEFAULT NULL,",
+          "`last_login` datetime,",
+          "`failed_login` int,"
+        ]
+      },
+      "pii": [
+        "password"
+      ],
+      "confidence": "high",
+      "law": {
+        "act": [
+          "s.8(5)"
+        ],
+        "rules": [
+          "Rule 6(1)(a)"
+        ],
+        "requirement": "Encryption, obfuscation, masking or virtual tokens."
+      },
+      "penalty": {
+        "schedule_item": 1,
+        "provision": "s.8(5) security safeguards",
+        "cap": "Rs 250 crore"
+      },
+      "severity": "high",
+      "severity_reason": "A database leak exposes the data directly.",
+      "fix": "Encrypt sensitive columns at the field level, or store tokens instead of raw values."
+    },
+    {
+      "id": "bbb8fb464b1e",
+      "rule_id": "DPDP-BR-001",
+      "title": "No breach notification mechanism",
+      "category": "Breach",
+      "scope": "project",
+      "file": "database/bac_setup.sql",
+      "line": 15,
+      "evidence": "Personal data is held (e.g. table security_log) but nothing in the project handles a breach: no incident module, no user or Board notification, no alert hook; verify manually: the breach process may be run outside the code",
+      "context": {
+        "start_line": 12,
+        "lines": [
+          ") ENGINE=InnoDB;",
+          "",
+          "-- Table for security logging (unauthorized attempts)",
+          "CREATE TABLE IF NOT EXISTS security_log (",
+          "    id INT AUTO_INCREMENT PRIMARY KEY,",
+          "    user_id INT NOT NULL,",
+          "    target_id INT NOT NULL,"
+        ]
+      },
+      "pii": [],
+      "confidence": "low",
+      "law": {
+        "act": [
+          "s.8(6)"
+        ],
+        "rules": [
+          "Rule 7(1)",
+          "Rule 7(2)"
+        ],
+        "requirement": "Inform affected users without delay; send the Board a detailed report within 72 hours."
+      },
+      "penalty": {
+        "schedule_item": 2,
+        "provision": "s.8(6) breach intimation",
+        "cap": "Rs 200 crore"
+      },
+      "severity": "medium",
+      "severity_reason": "Process often lives outside code; absence is a signal, not proof.",
+      "fix": "Add an incident module that can notify affected users and generate the Board report."
+    },
+    {
+      "id": "7479d25289ff",
+      "rule_id": "DPDP-CON-006",
+      "title": "Consent request offered in one language only",
+      "category": "Consent",
+      "scope": "line",
+      "file": "about.php",
+      "line": 44,
+      "evidence": "it under the terms of the GNU General Public License as published by [consent text only in English: no translations, i18n library or locale files; verify manually: translations may come from a CMS]",
+      "context": {
+        "start_line": 41,
+        "lines": [
+          "",
+          "\t<h2>License</h2>",
+          "\t<p>Damn Vulnerable Web Application (DVWA) is free software: you can redistribute it and/or modify",
+          "\tit under the terms of the GNU General Public License as published by",
+          "\tthe Free Software Foundation, either version 3 of the License, or",
+          "\t(at your option) any later version.</p>",
+          ""
+        ]
+      },
+      "pii": [],
+      "confidence": "low",
+      "law": {
+        "act": [
+          "s.6(3)"
+        ],
+        "rules": [],
+        "requirement": "Option to access the consent request in English or an Eighth Schedule language."
+      },
+      "penalty": {
+        "schedule_item": 7,
+        "provision": "any other provision of the Act or Rules",
+        "cap": "Rs 50 crore"
+      },
+      "severity": "low",
+      "severity_reason": "Accessibility gap; static detection is a heuristic.",
+      "fix": "Use i18n resources for notice and consent text with at least one Indian language."
+    },
+    {
+      "id": "4ac1eea2964b",
+      "rule_id": "DPDP-RT-003",
+      "title": "No grievance mechanism or contact published",
+      "category": "Rights",
+      "scope": "project",
+      "file": "database/bac_setup.sql",
+      "line": 15,
+      "evidence": "No grievance, complaint or contact route or page, and no grievance officer, DPO or privacy@ contact in the pages (personal data is held, e.g. table security_log)",
+      "context": {
+        "start_line": 12,
+        "lines": [
+          ") ENGINE=InnoDB;",
+          "",
+          "-- Table for security logging (unauthorized attempts)",
+          "CREATE TABLE IF NOT EXISTS security_log (",
+          "    id INT AUTO_INCREMENT PRIMARY KEY,",
+          "    user_id INT NOT NULL,",
+          "    target_id INT NOT NULL,"
+        ]
+      },
+      "pii": [],
+      "confidence": "medium",
+      "law": {
+        "act": [
+          "s.8(9)",
+          "s.8(10)",
+          "s.13"
+        ],
+        "rules": [
+          "Rule 9",
+          "Rule 14(3)"
+        ],
+        "requirement": "Publish a contact for processing questions; respond to grievances within 90 days."
+      },
+      "penalty": {
+        "schedule_item": 7,
+        "provision": "any other provision of the Act or Rules",
+        "cap": "Rs 50 crore"
+      },
+      "severity": "low",
+      "severity_reason": "Often handled outside the app; verify manually.",
+      "fix": "Add a grievance form with tracking and a published DPO/contact page."
+    }
+  ]
+}

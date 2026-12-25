@@ -14,8 +14,8 @@
 // a failed scan, the review board (move, in-memory review state, scanner fields unchanged, drag,
 // Undo, drawer, cleared on reload), short-lived scans (other visitors, delete token, TTL state,
 // saved samples), a fresh session (landing only, no report requested, saved samples only under
-// /samples with a banner on every screen, no report in the production bundle),
-// keyboard order, the landing intro and reduced motion, and 390 px layouts on every route.
+// /samples with identifying page labels, no report in the production bundle),
+// keyboard order, landing navigation and reduced motion, and 390 px layouts on every route.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -67,8 +67,8 @@ async function scanAndCheck(page, start, label, timeoutMs) {
   console.log(`\n${label}`);
   await page.goto(BASE + "/scan");
   await start(page);
-  await page.waitForURL(/\/scans\/[^/]+\/progress$/, { timeout: 15000 });
-  check(true, "progress view opened");
+  await page.waitForSelector(".scanform .scan-console", { timeout: 15000 });
+  check(new URL(page.url()).pathname === "/scan", "scan starts inside the source box");
   await page.waitForURL(/\/scans\/[0-9a-f]{32}$/, { timeout: timeoutMs });
   const scanId = page.url().split("/").pop();
   check(true, `scan finished, dashboard opened (${scanId.slice(0, 8)}…)`);
@@ -82,27 +82,95 @@ async function scanAndCheck(page, start, label, timeoutMs) {
     const row = await page.getAttribute(`[aria-label='Filter by severity'] button:has-text('${label}')`, "aria-label");
     check(row.startsWith(`${label}: ${count} findings`), `breakdown ${severity} shows ${count}`);
   }
-  check((await page.locator(".recharts-bar-rectangle").count()) > 0 || report.summary.total === 0, "provision chart drawn");
+  check((await page.locator(".provision-columns .audit-column").count()) > 0 || report.summary.total === 0, "provision chart drawn");
   check(await page.isVisible("text=rules checked automatically"), "coverage box shown");
 
   // Filter by the most severe finding's severity, then open it.
   if (report.findings.length) {
     const first = report.findings[0];
     const sevLabel = first.severity[0].toUpperCase() + first.severity.slice(1);
+    const otherSeverity = first.severity === "critical" ? "high" : "critical";
+    await page.getByRole("button", { name: "Severity", exact: true }).click();
+    const toolbar = page.locator("[aria-label=Severity]");
+    await toolbar.locator(`.sev-${otherSeverity}`).click();
+    await toolbar.locator(`.sev-${otherSeverity}[aria-pressed=true]`).waitFor();
     await page.click(`[aria-label=Severity] button:has-text('${sevLabel}')`);
     check(page.url().includes(`sev=${first.severity}`), "severity filter is kept in the URL");
-    await page.click("tbody tr >> nth=0 >> a");
-    await page.waitForURL(/\/findings\//);
-    check(page.url().includes(first.id), `detail of ${first.rule_id} opened`);
-    const titled = await page.waitForSelector(`h1:has-text("${first.title}")`, { timeout: 10000 }).then(() => true, () => false);
-    check(titled, "detail title shown"); // the detail screen is a lazily loaded chunk
+    const matches = report.findings.filter(f => f.severity === first.severity);
+    await page.waitForSelector(`[aria-label=Severity] button.sev-${first.severity}[aria-pressed=true]`);
+    check(await toolbar.locator("[aria-pressed=true]").count() === 1, "severity selections replace each other");
+    check(await page.locator(".audit-dot").count() === matches.length, "each matching finding has a map dot");
+    check(await page.locator("#dock-summary[aria-expanded=false], #dock-rules[aria-expanded=false]").count() === 2, "map controls start collapsed");
+    const scene = await page.locator(".audit-scene").boundingBox();
+    const x = scene.x + scene.width / 2, y = scene.y + scene.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.wheel(0, -120);
+    await page.waitForSelector(".audit-scene[data-zoomed=true]");
+    await page.mouse.wheel(0, 180);
+    await page.waitForSelector(".audit-scene[data-zoomed=false]");
+    check(await page.getByRole("button", { name: "Zoom out" }).isDisabled(), "wheel zoom returns to the original scale");
+    await page.mouse.down();
+    const scales = () => page.locator(".audit-dot").evaluateAll(dots => dots.map(dot => dot.transform.baseVal.getItem(1).matrix.a));
+    const before = await scales();
+    await page.mouse.move(x - 105, y - 80, { steps: 6 });
+    await page.mouse.up();
+    check((await scales()).some((v, i) => v !== before[i]), "diagonal drag rotates findings in depth");
+    check(await page.locator(".audit-cluster").evaluateAll(groups => groups.every(group => {
+      const position = node => node.getAttribute("transform").match(/translate\(([^)]+)\)/)[1];
+      const hub = position(group.querySelector(".audit-hub"));
+      const wires = group.querySelector(".audit-spokes").getAttribute("d");
+      return [...group.querySelectorAll(".audit-dot")].every(dot => wires.includes(`M${hub}L${position(dot)}`));
+    })), "projected wires match their interactive dots after rotation");
+    await page.getByRole("button", { name: "Reset map" }).click();
+    await page.getByRole("button", { name: "Scan summary", exact: true }).click();
+    await page.getByRole("heading", { name: "Scan summary", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Close scan summary" }).click();
+    await page.getByRole("button", { name: "Matched rules", exact: true }).click();
+    await page.locator(".audit-rule-toggle").first().click();
+    check(await page.locator(".audit-rule-toggle[aria-expanded=true]").count() === 1, "matched rules opens on request and expands a rule");
+    await page.keyboard.press("ArrowDown");
+    check(await page.locator(".audit-rule-actions button").first().evaluate(el => document.activeElement === el),
+      "sheet arrow keys reach the expanded rule actions");
+    await page.getByRole("button", { name: "Close matched rules", exact: true }).click();
+    await page.locator(".audit-dot").first().focus();
+    await page.keyboard.press("Enter");
+    await page.waitForSelector(".audit-inspector[open]");
+    check(await page.locator(".audit-inspector").evaluate(dialog => dialog.matches(":modal")), "a dot opens a modal");
+    check(await page.locator(".audit-dialog-frame").evaluate(frame => {
+      const light = frame.getAnimations({ subtree: true }).find(a => a.animationName === "audit-light");
+      if (light) light.currentTime = light.effect.getTiming().duration;
+      const style = getComputedStyle(frame, "::before");
+      return style.transform === "none" && style.left === "0px" && style.right === "0px";
+    }), "the lighting cycle keeps both dialog edges covered");
+    await page.keyboard.press("Escape");
+    await page.waitForSelector(".audit-inspector[open]", { state: "detached" });
+    check(await page.isVisible(".audit-dot[aria-pressed=true]"), "closing details preserves the selected dot");
+    await page.getByRole("button", { name: "List", exact: true }).click();
+    await page.waitForURL(url => url.searchParams.get("view") === "list");
+    await page.locator(".audit-scene").waitFor({ state: "detached" });
+    const firstRow = page.locator("tbody .rowtitle").first();
+    await firstRow.waitFor();
+    if (await page.locator(".audit-stack-toggle").count()) {
+      check(await page.locator("tbody tr").count() === 1, "findings stack starts collapsed");
+      await firstRow.click();
+      check(await page.locator("tbody tr").count() > 1, "first row expands the findings stack");
+    }
+    await firstRow.click();
+    await page.waitForSelector(".audit-inspector[open] .audit-detail");
+    await page.waitForURL(url => url.searchParams.get("finding") === first.id);
+    const detail = new URL(page.url());
+    check(detail.pathname === `/scans/${scanId}` && detail.searchParams.get("finding") === first.id,
+      `detail of ${first.rule_id} opened in Overview`);
+    check(await page.textContent("#audit-detail-title") === first.title, "detail title shown");
     check(await page.isVisible("text=Maximum penalty"), "law card shown");
     if (first.context) check((await page.locator("[aria-current=true]").count()) === 1, "flagged line highlighted");
 
+    const exportsPanel = page.locator(".audit-inspector[open] .exportgrid");
+    await exportsPanel.scrollIntoViewIfNeeded();
     for (const format of ["json", "html", "sarif"]) {
       const [download] = await Promise.all([
         page.waitForEvent("download", { timeout: 15000 }),
-        page.click(`[aria-label='Export the report'] button:has-text('${format.toUpperCase()}')`),
+        exportsPanel.getByRole("button", { name: format.toUpperCase(), exact: true }).click(),
       ]);
       check(download.suggestedFilename().endsWith(`.${format}`), `export ${format} -> ${download.suggestedFilename()}`);
     }
@@ -124,9 +192,12 @@ async function scanAndCheck(page, start, label, timeoutMs) {
       check(bytes.subarray(0, 5).toString() === "%PDF-" && bytes.length > 5000,
         `export pdf -> ${download.suggestedFilename()} (${Math.round(bytes.length / 1024)} KB, valid PDF header)`);
     }
-    await page.click("text=all findings");
-    await page.waitForURL(/\/scans\/[0-9a-f]{32}\?sev=/);
-    check(true, "back link returns to the filtered dashboard");
+    await page.getByRole("button", { name: "Close finding details" }).click();
+    await page.waitForSelector(".audit-inspector[open]", { state: "detached" });
+    await page.waitForSelector("tbody .rowtitle");
+    const returned = new URL(page.url()).searchParams;
+    check(returned.get("view") === "list" && returned.get("sev") === first.severity && !returned.has("finding"),
+      "back returns to the filtered list");
   }
   return { scanId, report };
 }
@@ -190,12 +261,12 @@ async function failedScan(browser, work) {
   await page.goto(BASE + "/scan");
   await page.setInputFiles("[data-testid=zip-input]", evil);
   await page.click("button[type=submit]");
-  await page.waitForURL(/\/progress$/, { timeout: 15000 });
+  await page.waitForSelector(".scanform .scan-console", { timeout: 15000 });
   const alert = await page.waitForSelector("[role=alert]:has-text('The scan failed')", { timeout: 30000 }).then(() => true, () => false);
-  check(alert, "progress view reports the failure");
+  check(alert, "scanner box reports the failure");
   check(await page.isVisible("text=unsafe path"), "the server's reason is shown (unsafe path)");
-  check(await page.isVisible(".stage.failed"), "the failing stage is marked");
-  check(await page.isVisible("a:has-text('Start a new scan')"), "a way to start again is offered");
+  check(await page.isVisible(".scan-console-error"), "the terminal shows its error state");
+  check(await page.isVisible("button:has-text('Start a new scan')"), "a way to start again is offered");
   await page.close();
 }
 
@@ -220,6 +291,11 @@ async function spaGo(page, route) {
 
 const EXPIRED = "text=This scan has expired or was not found";
 
+async function workspaceLink(page, name) {
+  await page.getByRole("button", { name: "Open workspace menu" }).click();
+  await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name, exact: true }).click();
+}
+
 async function reviewBoard(browser, zip) {
   console.log("\nReview board: move, navigate, scanner fields unchanged, cleared on reload");
   // tall viewport: the card and the target column both on screen, so nothing scrolls mid-drag
@@ -228,7 +304,7 @@ async function reviewBoard(browser, zip) {
   const scanId = await uiScan(page, zip);
   const report = await (await page.request.get(`${BASE}/api/scan/${scanId}/findings`)).json();
   const card = report.findings[0];
-  await page.click("[aria-label='Workspace'] a[aria-label='Findings']");
+  await workspaceLink(page, "Findings");
   const select = `[aria-label="Review status for ${card.title}"]`;
   await page.waitForSelector(select);
   // keyboard: focus the card's status select and change it
@@ -239,9 +315,9 @@ async function reviewBoard(browser, zip) {
   const column = await page.textContent(`.column:has(h2:has-text('Triaged')) .stack`);
   check(column.includes(card.title), "the card is now in the Triaged column");
   // moving between screens keeps the in-memory review state
-  await page.click("[aria-label='Workspace'] a[aria-label='Overview']");
+  await workspaceLink(page, "Overview");
   await page.waitForSelector("text=Showing");
-  await page.click("[aria-label='Workspace'] a[aria-label='Findings']");
+  await workspaceLink(page, "Findings");
   await page.waitForSelector(select);
   check((await page.inputValue(select)) === "Triaged", "review status survives moving between screens (memory only)");
   const after = await (await page.request.get(`${BASE}/api/scan/${scanId}/findings`)).json();
@@ -264,8 +340,8 @@ async function reviewBoard(browser, zip) {
   await page.waitForURL(/\/findings$/, { timeout: 5000 });
   check(!(await page.isVisible("dialog.drawer[open]")), "Escape closes the drawer and returns to the board");
   // memory only: nothing about scans or reviews is written to browser storage
-  const storage = await page.evaluate(() => ({ local: localStorage.length, session: Object.keys(sessionStorage) }));
-  check(storage.local === 0 && storage.session.every((k) => k === "dpdp.brand-intro"), `no review state or scan ids in browser storage (${JSON.stringify(storage)})`);
+  const storage = await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }));
+  check(storage.local === 0 && storage.session === 0, `no review state or scan ids in browser storage (${JSON.stringify(storage)})`);
   // a reload starts empty: the scan is gone and so are the reviews
   await page.reload();
   check(await page.waitForSelector(EXPIRED, { timeout: 8000 }).then(() => true, () => false), "after a reload the same link shows the expired or not-found state");
@@ -274,34 +350,72 @@ async function reviewBoard(browser, zip) {
 }
 
 async function keyboardAndMotion(browser, scanId) {
-  console.log("\nKeyboard, intro and reduced motion");
+  console.log("\nKeyboard, landing navigation and reduced motion");
   const motion = await browser.newContext();
   let page = await motion.newPage();
+  await page.clock.install();
   await page.goto(BASE + "/");
-  const intro = await page.waitForSelector(".brand-intro", { timeout: 3000 }).then(() => true, () => false);
-  check(intro, "the brand intro plays on the first landing visit");
-  await page.keyboard.press("Escape");
-  check((await page.locator(".brand-intro").count()) === 0, "Escape skips the intro");
+  await page.waitForSelector(".floatnav");
+  check((await page.locator(".floatnav img").count()) === 0 && !(await page.locator(".floatnav").innerText()).includes("DPDP Auditor"), "the landing navigation has no logo or wordmark");
+  const nav = await page.getByRole("navigation", { name: "Product" }).boundingBox();
+  const workspace = await page.getByRole("link", { name: "Open workspace" }).boundingBox();
+  check(nav && Math.abs(nav.x + nav.width / 2 - page.viewportSize().width / 2) < 1, "the product navigation is centered");
+  check(nav && workspace && workspace.x > nav.x + nav.width, "the workspace link sits to the right of the product navigation");
+  check((await page.locator(".brand-intro, .landing[inert]").count()) === 0, "the homepage opens directly on the first visit");
+  const entrances = await page.locator(".floatnav, .hero-type text, .hero-copy p, .hero-copy .btn").evaluateAll(elements =>
+    elements.map(el => ({ name: getComputedStyle(el).animationName, delay: parseFloat(getComputedStyle(el).animationDelay) })),
+  );
+  check(entrances.length === 7 && entrances.every((step, i) =>
+    step.name !== "none" && (i === 0 || step.delay > entrances[i - 1].delay)),
+  "navigation, three headline lines, copy and both actions appear in sequence");
   check(await page.isVisible("button[aria-label='Pause landing animations']"), "the marquee has a pause control");
-  await page.click("button[aria-label='Pause landing animations']");
+  await page.evaluate(() => document.fonts.ready);
+  await page.clock.runFor(5100);
+  // Freeze at the crest in the same frame, independent of browser/CI speed.
+  await page.waitForFunction(() => {
+    const tide = document.querySelector(".headline-tide");
+    if (tide.transform.baseVal.getItem(0).matrix.e < 820) return false;
+    document.querySelector("button[aria-label='Pause landing animations']").click();
+    return true;
+  });
   const state = await page.$eval(".capability-track", (el) => getComputedStyle(el).animationPlayState);
   check(state === "paused", "pause stops the marquee");
-  await page.goto(BASE + "/");
-  check((await page.locator(".brand-intro").count()) === 0, "the intro plays once per session");
+  const lettering = page.locator(".hero-lettering");
+  const crest = await lettering.screenshot();
+  await page.clock.runFor(250);
+  check(crest.equals(await lettering.screenshot()), "pause holds the headline fill in place");
+  await page.addStyleTag({ content: ".headline-fill { clip-path: none !important }" });
+  check(crest.equals(await lettering.screenshot()), "at its crest the wave fills the entire headline");
+  await page.locator(".motion-toggle").click();
+  check(await page.locator(".hero-type text").first().evaluate(el => getComputedStyle(el).animationName === "none"),
+    "resuming ambient motion leaves the completed headline entrance in place");
+  await page.locator(".landfoot").scrollIntoViewIfNeeded();
+  await page.waitForSelector(".landfoot[data-arrived]");
+  check(await page.locator(".landfoot span").last().evaluate(el => getComputedStyle(el).animationPlayState === "running"),
+    "scrolling to the footer releases its staggered entrance");
   await page.goto(`${BASE}/scans/${scanId}`);
   await page.waitForSelector("h1");
   await page.keyboard.press("Tab");
   check((await page.evaluate(() => document.activeElement?.textContent)) === "Skip to content", "the first Tab reaches the skip link");
   await page.keyboard.press("Tab");
-  check((await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))) === "DPDP Auditor home", "then the rail");
+  const dockTrigger = page.getByRole("button", { name: "Open workspace menu" });
+  check(await dockTrigger.evaluate(el => el === document.activeElement), "then the workspace menu trigger");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  check((await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))) === "Home", "the opened menu starts with Home");
+  await page.keyboard.press("Escape");
+  check((await dockTrigger.getAttribute("aria-expanded")) === "false"
+    && await dockTrigger.evaluate(el => el === document.activeElement), "Escape closes the menu and restores trigger focus");
   await motion.close();
 
   const reduced = await browser.newContext({ reducedMotion: "reduce" });
   page = await reduced.newPage();
   await page.goto(BASE + "/");
   await page.waitForSelector("text=From repository to compliance report");
-  check((await page.locator(".brand-intro").count()) === 0, "reduced motion: no intro");
   check(!(await page.isVisible("button[aria-label='Pause landing animations']")), "reduced motion: nothing moves, so no pause control");
+  check(await page.locator(".headline-fill").evaluate(el => getComputedStyle(el).clipPath === "none"), "reduced motion shows the fully filled headline");
+  check(await page.locator("[data-pop], .hero-type text").evaluateAll(els => els.every(el => getComputedStyle(el).animationName === "none")),
+    "reduced motion shows every landing element immediately");
   check((await page.locator(".capability-set").first().isVisible()) && !(await page.locator(".capability-set[aria-hidden]").isVisible()), "reduced motion: one static capability list");
   await reduced.close();
 }
@@ -367,9 +481,9 @@ async function expiryAndPrivacy(browser, zip) {
   check(await pageB.isVisible("#samples >> text=not live scans"), "the list says they are saved samples, not live scans");
   await pageB.click("#samples a:has-text('juice-shop')");
   await pageB.waitForSelector("text=Showing");
-  check(await pageB.isVisible("text=Saved sample, not your scan"), "a saved sample is labelled on its overview");
+  check(await pageB.isVisible(".heading .eyebrow:has-text('Saved sample')"), "a saved sample is labelled on its overview");
   await pageB.reload();
-  check(await pageB.waitForSelector("text=Saved sample, not your scan", { timeout: 8000 }).then(() => true, () => false), "a saved sample still loads after a reload");
+  check(await pageB.waitForSelector(".heading .eyebrow:has-text('Saved sample')", { timeout: 8000 }).then(() => true, () => false), "a saved sample still loads after a reload");
   const sampleExport = await pageB.request.get(`${BASE}/api/samples/juice-shop/report.html`);
   check(sampleExport.ok(), "saved samples can be exported");
   await a.close();
@@ -395,8 +509,9 @@ async function freshSession(browser) {
 
   await page.goto(BASE + "/scan");
   await page.waitForSelector("text=Repository source");
-  check((await page.locator("a[aria-label='Overview'], a[aria-label='Findings'], a[aria-label='Report']").count()) === 0, "with no scan open, the rail has no Overview, Findings or Report link");
-  check((await page.locator(".rail [aria-disabled='true']").count()) === 3, "...they are shown disabled instead");
+  await page.getByRole("button", { name: "Open workspace menu" }).click();
+  check((await page.locator("a[aria-label='Overview'], a[aria-label='Findings'], a[aria-label='Report']").count()) === 0, "with no scan open, the menu has no Overview, Findings or Report link");
+  check((await page.locator(".dock-menu [aria-disabled='true']").count()) === 3, "...they are shown disabled instead");
   check(reportRequests.length === 0, `no report was requested on the landing or scan pages (${reportRequests.join(", ") || "none"})`);
 
   // saved samples live under /samples only
@@ -416,19 +531,19 @@ async function freshSession(browser) {
   await page.click(".samplecard:has-text('juice-shop')");
   await page.waitForURL(/\/samples\/juice-shop$/);
   await page.waitForSelector("text=Showing");
-  const banner = ".samplebanner:has-text('Saved sample, not your scan')";
-  check(await page.isVisible(banner), "the overview of a saved sample carries the banner");
-  check((await page.getAttribute("a[aria-label='Findings']", "href")) === "/samples/juice-shop/findings", "the rail follows the /samples/... route");
-  await page.click("a[aria-label='Findings']");
+  const sampleLabel = ".heading .eyebrow:has-text('Saved sample')";
+  check(await page.isVisible(sampleLabel), "the overview identifies the saved sample");
+  check((await page.getAttribute("a[aria-label='Findings']", "href")) === "/samples/juice-shop/findings", "the menu follows the /samples/... route");
+  await workspaceLink(page, "Findings");
   await page.waitForSelector(".finding-card");
-  check(await page.isVisible(banner), "the findings board carries the banner");
+  check(await page.isVisible(sampleLabel), "the findings board identifies the saved sample");
   await page.click(".cardtitle >> nth=0");
   await page.waitForSelector("dialog.drawer[open]");
-  check(await page.isVisible(banner + " >> visible=true") || (await page.locator(".samplebanner").count()) === 1, "the banner stays while a finding is open");
+  check(await page.isVisible("dialog.drawer .eyebrow:has-text('Saved sample')"), "the finding detail identifies the saved sample");
   await page.keyboard.press("Escape");
-  await page.click("a[aria-label='Report']");
+  await workspaceLink(page, "Report");
   await page.waitForSelector("text=Compliance report");
-  check(await page.isVisible(banner), "the report page carries the banner");
+  check(await page.isVisible(sampleLabel), "the report page identifies the saved sample");
   check(!(await page.isVisible("text=deleted from the server")), "a saved sample is not described as expiring");
   // a live scan and a saved sample never share the "last scan" slot
   await page.goto(BASE + "/");
@@ -496,7 +611,8 @@ try {
     const { report: juice } = await scanAndCheck(
       page,
       async (p) => {
-        await p.click("text=Use OWASP Juice Shop");
+        await p.getByRole("button", { name: "Git URL" }).click();
+        await p.getByLabel(/^Repository URL/).fill(GIT_URL);
         await p.click("button[type=submit]");
       },
       `Git URL: ${GIT_URL}`,

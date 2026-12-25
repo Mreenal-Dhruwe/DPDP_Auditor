@@ -1,11 +1,8 @@
-// Overview (/scans/:id): the dashboard. Dark top band (finding breakdown by severity and
-// detection confidence, findings per provision, scan summary), light band (coverage,
-// personal data exposed, review queue) and the filterable findings table. Every number
-// comes from the selected report; filters live in the URL.
-
-import { ArrowRight, FileCode2, Layers3, ListChecks, ShieldAlert } from "lucide-react";
-import { Link, useSearchParams } from "react-router";
-import { FindingsTable } from "../components/FindingsTable";
+// Both report routes share this workspace. The URL keeps filters, presentation and selection.
+import { ArrowRight, ArrowUpRight, Columns3, FileChartColumn, Fingerprint, ListChecks, ShieldCheck } from "lucide-react";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
+import { FindingFilters, FindingsTable } from "../components/FindingsTable";
 import { ProvisionChart } from "../components/ProvisionChart";
 import { Heading } from "../components/ui";
 import { applyFilters, countBy, formatDate, piiLabel, readFilters, SEVERITY_LABEL, writeFilters, type Filters } from "../lib/findings";
@@ -16,6 +13,12 @@ import type { Finding, Severity } from "../types/contract";
 import { SEVERITIES } from "../types/contract";
 import { scanBase } from "../lib/paths";
 import { useScan } from "./ScanLayout";
+import { OverviewActionDock, type DockPanel } from "./overview/RubberDock";
+import { FindingMap } from "./overview/FindingMap";
+import { FindingInspector } from "./overview/FindingInspector";
+import { AnalyticsCard, AnalyticsDial, CountUp } from "./overview/AnalyticsMotion";
+import { useOverviewReducedMotion } from "./overview/useOverviewReducedMotion";
+import "./overview/overview.css";
 
 const KIND_LABEL: Record<string, string> = {
   python: "Python",
@@ -27,152 +30,166 @@ const KIND_LABEL: Record<string, string> = {
   other: "Other",
 };
 
+const Results = memo(FindingsTable);
+const FiltersBar = memo(FindingFilters);
+
 export function Overview() {
   const { scanId, report } = useScan();
   const [params, setParams] = useSearchParams();
-  const filters = readFilters(params);
-  const setFilters = (next: Filters) => setParams(writeFilters(next), { replace: true });
-  const search = params.toString();
-  const linkTo = (f: Finding) => `${scanBase(scanId)}/findings/${f.id}${search ? `?${search}` : ""}`;
+  const navigate = useNavigate();
+  const location = useLocation();
+  const reduced = useOverviewReducedMotion();
+  const list = params.get("view") === "list";
+  const [panel, setPanel] = useState<DockPanel>();
+  const requested = readFilters(params);
+  const filterKey = writeFilters({ ...requested, severities: requested.severities.slice(0, 1) }).toString();
+  const filters = useMemo(() => readFilters(new URLSearchParams(filterKey)), [filterKey]);
+  const inCategory = useMemo(() => filters.category
+    ? report.findings.filter((f) => f.category === filters.category)
+    : report.findings, [report, filters.category]);
+  const inView = useMemo(() => applyFilters(report.findings, filters), [report, filters]);
+  const id = params.get("finding");
+  const index = id ? inView.findIndex(f => f.id === id) : -1;
+  const current = inView[index];
+  const controls = useRef<HTMLDivElement>(null);
 
-  // The top of the page follows the category only; the table follows every filter.
-  const inCategory = filters.category ? report.findings.filter((f) => f.category === filters.category) : report.findings;
-  const inView = applyFilters(report.findings, filters);
-  const categories = countBy(report.findings, (f) => f.category);
-  const toggleSeverity = (s: Severity) =>
-    setFilters({ ...filters, severities: filters.severities.includes(s) ? filters.severities.filter((x) => x !== s) : [...filters.severities, s] });
+  const update = useCallback((next: Filters, asList = list) => {
+    const query = writeFilters(next);
+    if (asList) query.set("view", "list");
+    navigate({ search: query.toString() }, { replace: true });
+  }, [navigate, list]);
+
+  // Opening the inspector changes the URL, but the underlying controls and results
+  // still represent the same query. Keep their callbacks stable through paging.
+  const openFinding = useCallback((finding: Finding) => {
+    const query = new URLSearchParams(filterKey);
+    if (list) query.set("view", "list");
+    query.set("finding", finding.id);
+    navigate({ search: query.toString() }, { state: { fromOverview: true } });
+  }, [filterKey, list, navigate]);
+
+  function inspect(f: Finding) {
+    const query = new URLSearchParams(params);
+    query.set("finding", f.id);
+    setParams(query, { replace: true, state: location.state });
+  }
+
+  function close() {
+    if (location.state?.fromOverview) navigate(-1);
+    else update(filters);
+  }
+
+  const showMatches = useCallback((patch: Partial<Filters>, asList = list) => {
+    setPanel(undefined);
+    update({ ...filters, ...patch }, asList);
+    controls.current?.scrollIntoView({ block: "start", behavior: reduced ? "instant" : "smooth" });
+  }, [filters, list, reduced, update]);
+
+  const showRule = useCallback((rule: string) => showMatches({ rule }, true), [showMatches]);
 
   return (
-    <section className="dashboard arrive">
-      <div className="page topdash">
-        <Heading
-          eyebrow="Audit overview"
-          title={<span className="breakall">{report.target}</span>}
-          sub={
-            <span className="tabular">
-              {report.summary.total} findings · {report.files_scanned} files · {formatDate(report.generated_at)} · rules v{report.rules_version}
-              {!isSample(scanId) && (
-                <>
-                  <br />
-                  <ExpiryNote scanId={scanId} />
-                </>
-              )}
-            </span>
-          }
-        >
-          <select aria-label="Filter the overview by category" value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })}>
-            <option value="">All categories</option>
-            {categories.map(([c, n]) => (
-              <option key={c} value={c}>{`${c} (${n})`}</option>
-            ))}
-          </select>
-        </Heading>
+    <section className="page audit-overview">
+      <Heading
+        eyebrow={isSample(scanId) ? "Saved sample · Audit overview" : "Audit overview"}
+        title={report.target}
+        sub={<>
+          {formatDate(report.generated_at)} · {report.files_scanned.toLocaleString()} files · rules v{report.rules_version}
+          {!isSample(scanId) && <ExpiryNote scanId={scanId} />}
+        </>}
+      >
+        <OverviewActionDock>
+          <Link draggable={false} to={`${scanBase(scanId)}/findings`}><Columns3 /> Review board</Link>
+          <Link draggable={false} to={`${scanBase(scanId)}/report`}><FileChartColumn /> Report and exports <ArrowUpRight /></Link>
+        </OverviewActionDock>
+      </Heading>
 
-        <div className="dashgrid">
-          <div>
-            <h2 className="type-pixel">Finding breakdown</h2>
-            <Breakdown findings={inCategory} selected={filters.severities} onToggle={toggleSeverity} />
-            <ProvisionChart findings={inCategory} selected={filters.provision} onSelect={(provision) => setFilters({ ...filters, provision })} />
-          </div>
-          <div>
-            <h2 className="type-pixel">Scan summary</h2>
-            <div className="metrics">
-              {(
-                [
-                  [Layers3, inView.length, "Findings in view", `of ${report.summary.total} in the scan`],
-                  [ShieldAlert, inView.filter((f) => f.severity === "critical").length, "Critical in view", "top penalty band"],
-                  [FileCode2, report.files_scanned, "Files read · scan", "never executed"],
-                  [ListChecks, report.coverage?.rules_checked.length ?? 0, "Rules checked · scan", `of ${(report.coverage?.rules_checked.length ?? 0) + (report.coverage?.rules_not_checked.length ?? 0)} in the catalogue`],
-                ] as const
-              ).map(([Icon, value, label, note]) => (
-                <div key={label}>
-                  <Icon size={19} aria-hidden="true" />
-                  <strong className="tabular">{value}</strong>
-                  <span>{label}</span>
-                  <small>{note}</small>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+      <FindingInspector findings={inView} index={index} onChange={inspect} onClose={close} />
+      <div ref={controls} className="audit-explorer">
+        <FiltersBar findings={report.findings} filters={filters} list={list} onChange={update} panel={panel} setPanel={setPanel} />
+        {!list && (
+          <FindingMap key={filterKey} findings={inView} inspecting={!!current} onInspect={openFinding}
+            onList={showRule} panel={panel === "rules" || panel === "summary" ? panel : undefined} setPanel={setPanel} />
+        )}
+        <Results key={`${filterKey}:${list}`} findings={inView} total={report.summary.total}
+          list={list} onInspect={openFinding} />
+
+        <Analytics inCategory={inCategory} inView={inView} filters={filters} scanId={scanId} showMatches={showMatches} />
       </div>
-
-      <LightBand scanId={scanId} findings={inCategory} />
-
-      <div className="page">
-        <div className="between sectionhead">
-          <h2>Findings in scope</h2>
-          <div className="formactions tight">
-            <Link className="textlink" to={`${scanBase(scanId)}/findings`}>
-              Open the review board
-            </Link>
-            <Link className="textlink" to={`${scanBase(scanId)}/report`}>
-              Report and exports
-            </Link>
-          </div>
-        </div>
-        <FindingsTable findings={report.findings} filters={filters} onChange={setFilters} linkTo={linkTo} />
-        <p className="footnote">{report.disclaimer}</p>
-      </div>
+      <p className="footnote">{report.disclaimer}</p>
     </section>
   );
 }
+
+const Analytics = memo(function Analytics({ inCategory, inView, filters, scanId, showMatches }: {
+  inCategory: Finding[];
+  inView: Finding[];
+  filters: Filters;
+  scanId: string;
+  showMatches: (patch: Partial<Filters>) => void;
+}) {
+  return (
+    <div className="audit-charts" aria-label="Scan analytics">
+      <AnalyticsCard className="audit-confidence-card">
+        <Breakdown findings={inCategory} selected={filters.severities}
+          onToggle={(s) => showMatches({ severities: filters.severities.includes(s)
+            ? [] : [s] })} />
+      </AnalyticsCard>
+      <AnalyticsCard className="audit-provision-card">
+        <ProvisionChart findings={inCategory} selected={filters.provision} onSelect={(provision) => showMatches({ provision })} />
+      </AnalyticsCard>
+      <ScanInsights scanId={scanId} findings={inView} />
+    </div>
+  );
+});
 
 function ExpiryNote({ scanId }: { scanId: string }) {
   const at = expiryOf(scanId);
   const time = at ? new Date(at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) : null;
   return (
     <small className="expiry">
-      This scan is deleted from the server {time ? `at ${time}` : "30 minutes after it was created"}, or when you reload or leave.
+      {import.meta.env.VITE_STATELESS ? "This scan expires" : "This scan is deleted from the server"} {time ? `at ${time}` : "30 minutes after it was created"}, or when you reload or leave.
     </small>
   );
 }
 
-/** Severity rows split by detection confidence: confirmed (high) right, to confirm left.
- *  Each row is a severity filter for the table. */
+/** Each column splits one severity by confidence and toggles its filter. */
 function Breakdown({ findings, selected, onToggle }: { findings: Finding[]; selected: Severity[]; onToggle: (s: Severity) => void }) {
   const rows = SEVERITIES.map((s) => ({
     severity: s,
     high: findings.filter((f) => f.severity === s && f.confidence === "high").length,
     review: findings.filter((f) => f.severity === s && f.confidence !== "high").length,
   }));
-  const max = Math.max(1, ...rows.flatMap((r) => [r.high, r.review]));
+  const max = Math.max(1, ...rows.map(r => r.high + r.review));
   return (
-    <div className="breakdown">
-      <div className="legend" aria-hidden="true">
-        <span className="tocheck">
-          <i />
-          Needs confirmation (medium or low confidence)
-        </span>
-        <span className="sure">
-          <i />
-          High confidence
-        </span>
+    <div className="audit-breakdown">
+      <div className="audit-chart-heading">
+        <h2>Finding breakdown</h2>
+        <div className="audit-chart-legend">
+          <span><i />High confidence</span>
+          <span><i />Needs confirmation</span>
+        </div>
       </div>
-      <div role="group" aria-label="Filter by severity">
-        {rows.map((r) => (
+      <div className="audit-columns" role="group" aria-label="Filter by severity">
+        {rows.map((r, index) => (
           <button
             key={r.severity}
             type="button"
-            className={`compare sev-${r.severity}`}
+            className={`audit-column sev-${r.severity}`}
+            title={`${r.high} high confidence · ${r.review} need confirmation`}
             aria-pressed={selected.includes(r.severity)}
             aria-label={`${SEVERITY_LABEL[r.severity]}: ${r.high + r.review} findings, ${r.high} high confidence, ${r.review} to confirm`}
             onClick={() => onToggle(r.severity)}
           >
-            <span className="sevname">
-              <i aria-hidden="true" />
-              {SEVERITY_LABEL[r.severity]}
-            </span>
-            <span className="halves" aria-hidden="true">
-              <span>
-                <b className="tabular">{r.review}</b>
-                <i style={{ width: `${(r.review / max) * 72}%` }} />
-              </span>
-              <span>
-                <i style={{ width: `${(r.high / max) * 72}%` }} />
-                <b className="tabular">{r.high}</b>
+            <span className="audit-bar-slot" aria-hidden="true">
+              <span className="audit-bar" style={{ height: `${((r.high + r.review) / max) * 88}%` }}>
+                <b><CountUp value={r.high + r.review} delay={.16 + index * .07} /></b>
+                <span className="audit-bar-fill" style={{ transitionDelay: `${120 + index * 70}ms` }}>
+                  {r.high > 0 && <i className="audit-confirmed" style={{ flexGrow: r.high }} />}
+                  {r.review > 0 && <i className="audit-unconfirmed" style={{ flexGrow: r.review }} />}
+                </span>
               </span>
             </span>
+            <span className="audit-axis-label"><i />{SEVERITY_LABEL[r.severity]}</span>
           </button>
         ))}
       </div>
@@ -180,28 +197,24 @@ function Breakdown({ findings, selected, onToggle }: { findings: Finding[]; sele
   );
 }
 
-function LightBand({ scanId, findings }: { scanId: string; findings: Finding[] }) {
+function ScanInsights({ scanId, findings }: { scanId: string; findings: Finding[] }) {
   const { report } = useScan();
   const { statusOf } = useReviews();
   const coverage = report.coverage;
   const checked = coverage?.rules_checked.length ?? 0;
   const total = checked + (coverage?.rules_not_checked.length ?? 0);
-  const pii = countBy(findings, (f) => f.pii).slice(0, 8);
+  const pii = countBy(findings, (f) => f.pii);
   const files = new Set(findings.filter((f) => f.pii.length && f.file).map((f) => f.file)).size;
   const toConfirm = findings.filter((f) => f.confidence !== "high").length;
   const resolved = findings.filter((f) => statusOf(f.id) === STATUSES[3]).length;
 
   return (
-    <div className="lightband">
-      <section>
-        <h2 className="type-pixel">Scan coverage</h2>
-        <strong className="tabular">
-          {checked}
-          <span>/{total}</span>
-        </strong>
-        <p>rules checked automatically</p>
-        <div className="track">
-          <i style={{ transform: `scaleX(${total ? checked / total : 0})` }} />
+    <>
+      <AnalyticsCard className="audit-coverage-card">
+        <h2><ShieldCheck /> Scan coverage</h2>
+        <div className="audit-coverage-stat">
+          <AnalyticsDial value={checked} total={total} label="Rules checked automatically" />
+          <AnalyticsDial value={findings.length - toConfirm} total={findings.length} label="High confidence" delay={.22} />
         </div>
         <div className="chips">
           {Object.entries(coverage?.files_by_kind ?? {})
@@ -213,10 +226,10 @@ function LightBand({ scanId, findings }: { scanId: string; findings: Finding[] }
             ))}
         </div>
         <small>No finding for a checked rule means its detector saw no sign of the problem, not that the code is compliant.</small>
-      </section>
-      <section>
-        <h2 className="type-pixel">Personal data exposed</h2>
-        <strong className="tabular">{pii.length}</strong>
+      </AnalyticsCard>
+      <AnalyticsCard className="audit-personal-card">
+        <h2><Fingerprint /> Personal data exposed</h2>
+        <strong className="audit-stat-number tabular"><CountUp value={pii.length} /></strong>
         <p>
           kinds of personal data in {files} file{files === 1 ? "" : "s"}
         </p>
@@ -231,21 +244,22 @@ function LightBand({ scanId, findings }: { scanId: string; findings: Finding[] }
         ) : (
           <small>No finding in view names a personal-data field.</small>
         )}
-      </section>
-      <section>
-        <h2 className="type-pixel">Review queue</h2>
-        <strong className="tabular">{toConfirm}</strong>
+      </AnalyticsCard>
+      <AnalyticsCard className="audit-review-card">
+        <h2><ListChecks /> Review queue</h2>
+        <strong className="audit-stat-number tabular"><CountUp value={toConfirm} /></strong>
         <p>findings to confirm against the project (medium or low confidence)</p>
         <div className="track">
-          <i style={{ transform: `scaleX(${findings.length ? resolved / findings.length : 0})` }} />
+          <i style={{ width: `${findings.length ? (resolved / findings.length) * 100 : 0}%` }} />
         </div>
         <small className="tabular">
-          {resolved} of {findings.length} marked resolved (cleared when you reload or leave)
+          <strong className="audit-resolved-count">{resolved} of {findings.length}</strong>{" "}
+          marked resolved (cleared when you reload or leave)
         </small>
-        <Link className="bandlink" to={`${scanBase(scanId)}/findings`}>
+        <Link className="audit-board-link" to={`${scanBase(scanId)}/findings`}>
           Open the review board <ArrowRight aria-hidden="true" />
         </Link>
-      </section>
-    </div>
+      </AnalyticsCard>
+    </>
   );
 }

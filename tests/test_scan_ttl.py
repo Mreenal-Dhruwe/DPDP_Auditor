@@ -159,7 +159,10 @@ def test_saved_samples_are_loadable_and_outside_the_ttl(tmp_path):
     listing = client.get("/api/samples").json()
     names = {s["name"] for s in listing}
     assert {"target_app", "target_app_js", "juice-shop"} <= names
-    assert all(s["id"] == f"sample-{s['name']}" and s["total"] > 0 for s in listing)
+    for sample in listing:
+        assert sample["id"] == f"sample-{sample['name']}"
+        report = client.get(f"/api/samples/{sample['name']}/findings").json()
+        assert sample["total"] == len(report["findings"]) == sum(sample["by_severity"].values())
     time.sleep(0.8)  # far beyond the TTL
     report = client.get("/api/samples/target_app/findings")
     assert report.status_code == 200 and report.json()["target"] == "target_app"
