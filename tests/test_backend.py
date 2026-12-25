@@ -33,6 +33,18 @@ def zip_of(entries: dict) -> bytes:
     return buffer.getvalue()
 
 
+def test_stateless_sample_pdf_without_native_renderer(monkeypatch):
+    def unexpected_renderer(*args):
+        pytest.fail("Stateless exports must use the portable renderer")
+
+    monkeypatch.setattr("backend.main.render_pdf", unexpected_renderer)
+    with TestClient(create_app(stateless=True)) as client:
+        response = client.get("/api/samples/target_app/report.pdf")
+        assert response.status_code == 200
+        assert response.content.startswith(b"%PDF-")
+        assert response.content.rstrip().endswith(b"%%EOF")
+
+
 @pytest.fixture
 def settings(tmp_path):
     return Settings.from_env({"UPLOAD_DIR": str(tmp_path / "uploads"), "REPORT_DIR": str(tmp_path / "reports"),

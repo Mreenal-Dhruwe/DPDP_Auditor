@@ -49,7 +49,7 @@ from scanner.config import PROJECT_ROOT, Settings, get_settings
 from scanner.detectors import DETECTORS, covered_rules
 from scanner.ingest import IngestError, remove_tree, repo_name, validate_git_url
 from scanner.models import Report
-from scanner.report.pdf_out import PdfUnavailable, render_pdf
+from scanner.report.pdf_out import PdfUnavailable, portable_pdf, render_pdf
 from scanner.rules_loader import load_rules
 
 MB = 1024 * 1024
@@ -269,7 +269,8 @@ def create_app(settings: Settings | None = None, frontend_dist: Path | None = No
         filename = f"dpdp-sample-{name}.{fmt}"
         if fmt == "pdf":
             try:
-                pdf = render_pdf(Report.model_validate_json((folder / "report.json").read_bytes()), catalogue)
+                report = Report.model_validate_json((folder / "report.json").read_bytes())
+                pdf = portable_pdf(report) if stateless else render_pdf(report, catalogue)
             except PdfUnavailable as exc:
                 raise HTTPException(501, str(exc)) from None
             return Response(pdf, media_type="application/pdf",
