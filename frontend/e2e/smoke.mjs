@@ -89,10 +89,15 @@ async function scanAndCheck(page, start, label, timeoutMs) {
   if (report.findings.length) {
     const first = report.findings[0];
     const sevLabel = first.severity[0].toUpperCase() + first.severity.slice(1);
+    const otherSeverity = first.severity === "critical" ? "high" : "critical";
+    const toolbar = page.locator("[aria-label=Severity]");
+    await toolbar.locator(`.sev-${otherSeverity}`).click();
+    await toolbar.locator(`.sev-${otherSeverity}[aria-pressed=true]`).waitFor();
     await page.click(`[aria-label=Severity] button:has-text('${sevLabel}')`);
     check(page.url().includes(`sev=${first.severity}`), "severity filter is kept in the URL");
     const matches = report.findings.filter(f => f.severity === first.severity);
     await page.waitForSelector(`[aria-label=Severity] button.sev-${first.severity}[aria-pressed=true]`);
+    check(await toolbar.locator("[aria-pressed=true]").count() === 1, "severity selections replace each other");
     check(await page.locator(".audit-dot").count() === matches.length, "each matching finding has a map dot");
     check(await page.locator(".audit-map-actions [aria-expanded=false]").count() === 2, "map controls start collapsed");
     await page.getByRole("button", { name: "Scan summary", exact: true }).click();
@@ -101,8 +106,9 @@ async function scanAndCheck(page, start, label, timeoutMs) {
     await page.getByRole("button", { name: "Matched rules", exact: true }).click();
     await page.locator(".audit-rule-toggle").first().click();
     check(await page.locator(".audit-rule-toggle[aria-expanded=true]").count() === 1, "matched rules opens on request and expands a rule");
-    await page.getByRole("button", { name: "Close matched rules" }).click();
-    await page.locator(".audit-dot").first().click();
+    await page.getByRole("button", { name: "Close matched rules", exact: true }).click();
+    await page.locator(".audit-dot").first().focus();
+    await page.keyboard.press("Enter");
     await page.waitForSelector(".audit-inspector[open]");
     check(await page.locator(".audit-inspector").evaluate(dialog => dialog.matches(":modal")), "a dot opens a modal");
     await page.keyboard.press("Escape");

@@ -1,17 +1,20 @@
 import { ArrowRight, ChevronDown, Crosshair, FileCode2, List, Minus, PanelRight, Plus, Scan, X } from "lucide-react";
-import { useReducedMotion } from "motion/react";
 import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { RuleIcon } from "../../components/FindingsTable";
 import { describeLocation, provisionsOf, SEVERITY_LABEL } from "../../lib/findings";
 import { SEVERITIES, type Finding } from "../../types/contract";
 import { useScan } from "../ScanLayout";
+import { LiquidGlassSheet } from "./LiquidGlassSheet";
 import { groupRules, layoutNetwork, field, type Point, type RuleGroup } from "./network";
+import { swipeAngle, useMapSpin } from "./useMapSpin";
+import { useOverviewReducedMotion } from "./useOverviewReducedMotion";
 
 type PickFinding = (f: Finding) => void;
 const cameraHome = { x: 0, y: 0, zoom: 1 };
 
-export function FindingMap({ findings, onInspect, onList }: {
+export function FindingMap({ findings, inspecting, onInspect, onList }: {
   findings: Finding[];
+  inspecting: boolean;
   onInspect: PickFinding;
   onList: (rule: string) => void;
 }) {
@@ -50,7 +53,8 @@ export function FindingMap({ findings, onInspect, onList }: {
       if (event.key === "Escape" && panel) closePanel();
     }}>
       {findings.length ? (
-        <Network groups={groups} selected={selected} hover={hover} hoverRule={hoverRule || (panel === "rules" ? activeRule : "")}
+        <Network groups={groups} selected={selected} hover={hover} inspecting={inspecting} panelOpen={!!panel}
+          hoverRule={hoverRule || (panel === "rules" ? activeRule : "")}
           onHover={setHover} onPick={pick} onRule={rule => { setActiveRule(rule); setPanel("rules"); }} />
       ) : <div className="audit-map-empty"><Scan />No findings in view</div>}
 
@@ -69,7 +73,7 @@ export function FindingMap({ findings, onInspect, onList }: {
         <MapSummary findings={findings} onClose={closePanel} />
       </div>
 
-      <aside className="audit-rail" id="audit-rules" data-open={panel === "rules"} inert={panel !== "rules"} aria-label="Matched rules">
+      <LiquidGlassSheet open={panel === "rules"} onClose={closePanel}>
         <div className="audit-rail-head">
           <h2>Matched rules <span>{groups.length}</span></h2>
           <button className="icon-btn" onClick={closePanel} aria-label="Close matched rules"><X size={16} /></button>
@@ -108,7 +112,7 @@ export function FindingMap({ findings, onInspect, onList }: {
             );
           })}
         </div>
-      </aside>
+      </LiquidGlassSheet>
       {findings.length > 0 && (
         <div className="audit-map-key">
           <span><i /> Rule</span><span><i /> Finding</span>
@@ -157,11 +161,13 @@ function MapSummary({ findings, onClose }: { findings: Finding[]; onClose: () =>
   );
 }
 
-function Network({ groups, selected, hover, hoverRule, onHover, onPick, onRule }: {
+function Network({ groups, selected, hover, hoverRule, inspecting, panelOpen, onHover, onPick, onRule }: {
   groups: RuleGroup[];
   selected?: Finding;
   hover?: Finding;
   hoverRule: string;
+  inspecting: boolean;
+  panelOpen: boolean;
   onHover: (f?: Finding) => void;
   onPick: PickFinding;
   onRule: (rule: string) => void;
@@ -195,7 +201,7 @@ function Network({ groups, selected, hover, hoverRule, onHover, onPick, onRule }
   });
 
   return (
-    <MapCamera hover={hover} onHover={onHover}>
+    <MapCamera hover={hover} onHover={onHover} inspecting={inspecting} panelOpen={panelOpen}>
       <svg ref={svg} viewBox="0 0 600 600" role="group" aria-label="Rules and findings. Connections show shared files or provisions. Use arrow keys to explore and Enter to select.">
         <g className="audit-field" aria-hidden="true">
           {field.map((path, i) => <path key={i} d={path} opacity={.28 + i * .2} />)}
@@ -230,24 +236,56 @@ function Network({ groups, selected, hover, hoverRule, onHover, onPick, onRule }
 }
 
 // Camera updates during drags leave the SVG tree intact.
-function MapCamera({ children, hover, onHover }: {
+interface MapGesture {
+  id: number;
+  start: Point;
+  center: Point;
+  last: Point;
+  time: number;
+  velocity: number;
+  moved: boolean;
+}
+
+function MapCamera({ children, hover, onHover, inspecting, panelOpen }: {
   children: ReactNode;
   hover?: Finding;
   onHover: (f?: Finding) => void;
+  inspecting: boolean;
+  panelOpen: boolean;
 }) {
   const [camera, setCamera] = useState(cameraHome);
-  const drag = useRef<Point | null>(null);
-  const reduced = useReducedMotion();
+  const gesture = useRef<MapGesture | null>(null);
+  const reduced = useOverviewReducedMotion();
+  const spin = useMapSpin(!!reduced || inspecting || camera.zoom > 1);
   const tool = useRef<HTMLDivElement>(null);
 
   function move(e: PointerEvent<HTMLDivElement>) {
     const { clientX, clientY, currentTarget: target } = e;
     const rect = target.getBoundingClientRect();
     const x = clientX - rect.left, y = clientY - rect.top;
-    if (drag.current) {
+    const drag = gesture.current;
+    if (drag && drag.id === e.pointerId && (drag.moved || Math.hypot(clientX - drag.start.x, clientY - drag.start.y) > 6)) {
+      if (!drag.moved) {
+        drag.moved = true;
+        target.setPointerCapture(e.pointerId);
+        target.dataset.dragging = "true";
+        onHover();
+        spin.startDrag();
+      }
+      const dx = clientX - drag.last.x, dy = clientY - drag.last.y;
       const { zoom } = camera;
-      const bound = (amount: number, side: number) => Math.max(-side * zoom / 2, Math.min(side * zoom / 2, amount));
-      setCamera({ zoom, x: bound(clientX - drag.current.x, rect.width), y: bound(clientY - drag.current.y, rect.height) });
+      if (zoom > 1) {
+        const bound = (amount: number, side: number) => Math.max(-side * zoom / 2, Math.min(side * zoom / 2, amount));
+        setCamera(current => ({ zoom, x: bound(current.x + dx, rect.width), y: bound(current.y + dy, rect.height) }));
+      } else if (!reduced) {
+        const { x: cx, y: cy } = drag.center;
+        const angle = swipeAngle(drag.last.x - cx, drag.last.y - cy, clientX - cx, clientY - cy);
+        spin.rotate(angle);
+        const seconds = Math.max(.01, (e.timeStamp - drag.time) / 1000);
+        drag.velocity = .35 * drag.velocity + .65 * angle / seconds;
+      }
+      drag.last = { x: clientX, y: clientY };
+      drag.time = e.timeStamp;
       return;
     }
     if (tool.current) {
@@ -255,9 +293,29 @@ function MapCamera({ children, hover, onHover }: {
       tool.current.style.top = `${y < 80 ? y + 16 : y - 74}px`;
     }
     if (!reduced && e.pointerType === "mouse") {
+      spin.holdForPointer();
       target.style.setProperty("--look-x", `${(x / rect.width - .5) * 12}px`);
       target.style.setProperty("--look-y", `${(y / rect.height - .5) * 10}px`);
     }
+  }
+
+  function down(e: PointerEvent<HTMLDivElement>) {
+    if (!e.isPrimary || e.button !== 0 || (reduced && camera.zoom === 1)) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const start = { x: e.clientX, y: e.clientY };
+    const center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    if (camera.zoom === 1 && Math.hypot(start.x - center.x, start.y - center.y) > Math.min(rect.width, rect.height) / 2 + 18) return;
+    gesture.current = { id: e.pointerId, start, center, last: start, time: e.timeStamp, velocity: 0, moved: false };
+    e.currentTarget.dataset.holding = "true";
+  }
+
+  function finish(e: PointerEvent<HTMLDivElement>, cancelled = false) {
+    const drag = gesture.current;
+    if (!drag || e.pointerId !== drag.id) return;
+    gesture.current = null;
+    delete e.currentTarget.dataset.dragging;
+    delete e.currentTarget.dataset.holding;
+    if (drag.moved) spin.release(!cancelled && camera.zoom === 1 && e.timeStamp - drag.time < 150 ? drag.velocity : 0);
   }
 
   function zoom(by: number) {
@@ -266,21 +324,24 @@ function MapCamera({ children, hover, onHover }: {
   }
 
   return <>
-    <div className="audit-scene" data-zoomed={camera.zoom > 1} onPointerMove={move}
+    <div className="audit-scene" data-zoomed={camera.zoom > 1} data-hovering={!!hover} data-panel={panelOpen}
+      onPointerMove={move} onPointerDown={down} onPointerUp={finish}
+      onPointerCancel={event => finish(event, true)}
+      onLostPointerCapture={event => finish(event, true)}
       onPointerLeave={e => {
+        if (!gesture.current?.moved) {
+          gesture.current = null;
+          delete e.currentTarget.dataset.holding;
+        }
         onHover();
         e.currentTarget.style.removeProperty("--look-x");
         e.currentTarget.style.removeProperty("--look-y");
       }}
-      onPointerDown={e => {
-        if (camera.zoom === 1 || (e.target as Element).closest("[role=button]")) return;
-        drag.current = { x: e.clientX - camera.x, y: e.clientY - camera.y };
-        e.currentTarget.setPointerCapture(e.pointerId);
-        e.currentTarget.dataset.dragging = "true";
-      }}
-      onLostPointerCapture={e => { drag.current = null; delete e.currentTarget.dataset.dragging; }}>
+      >
       <div className="audit-camera" style={{ transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})` }}>
-        {children}
+        <div className="audit-parallax">
+          <div className="audit-rotor" ref={spin.rotor}>{children}</div>
+        </div>
       </div>
       <div ref={tool} className="audit-tooltip" hidden={!hover} aria-hidden>
         {hover && <><b>{hover.rule_id} · {SEVERITY_LABEL[hover.severity]}</b><span>{describeLocation(hover)}</span></>}
@@ -289,7 +350,7 @@ function MapCamera({ children, hover, onHover }: {
     <div className="audit-camera-tools">
       <button aria-label="Zoom in" disabled={camera.zoom >= 4} onClick={() => zoom(.5)}><Plus /></button>
       <button aria-label="Zoom out" disabled={camera.zoom <= 1} onClick={() => zoom(-.5)}><Minus /></button>
-      <button aria-label="Reset map" onClick={() => setCamera(cameraHome)}><Crosshair /></button>
+      <button aria-label="Reset map" onClick={() => { setCamera(cameraHome); spin.reset(); }}><Crosshair /></button>
     </div>
   </>;
 }

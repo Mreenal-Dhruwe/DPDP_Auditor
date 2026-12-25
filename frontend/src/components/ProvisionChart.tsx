@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { compareProvisions, provisionsOf, SEVERITY_LABEL } from "../lib/findings";
 import type { Finding, Severity } from "../types/contract";
 import { SEVERITIES } from "../types/contract";
+import { CountUp } from "../pages/overview/AnalyticsMotion";
 
 type Kind = "act" | "rules";
 interface Row {
@@ -32,19 +33,26 @@ export function ProvisionChart({ findings, selected, onSelect }: {
         <p className="emptyrow">No findings cite {kind === "act" ? "an Act section" : "a Rule"}.</p>
       ) : (
         <div className="audit-columns provision-columns" role="group" aria-label="Filter by provision">
-          {rows.map(({ provision, count, bySeverity }) => (
+          {rows.map(({ provision, count, bySeverity }, index) => (
             <button key={provision} className="audit-column" aria-pressed={selected === provision}
               aria-label={`${provision}, ${count} findings`}
               title={SEVERITIES.filter(severity => bySeverity[severity]).map(severity => `${bySeverity[severity]} ${SEVERITY_LABEL[severity]}`).join(" · ")}
               onClick={() => onSelect(selected === provision ? "" : provision)}>
               <span className="audit-bar-slot" aria-hidden="true">
-                <span className="audit-bar" style={{ height: `${(count / max) * 88}%` }}><b>{count}</b></span>
+                <span className="audit-bar" style={{ height: `${(count / max) * 88}%` }}>
+                  <b><CountUp value={count} delay={.27 + Math.min(index, 6) * .055} /></b>
+                  <span className="audit-bar-fill" style={{ transitionDelay: `${230 + Math.min(index, 6) * 55}ms` }} />
+                </span>
               </span>
               <span className="audit-axis-label">{provision}</span>
             </button>
           ))}
         </div>
       )}
+      <div className="audit-provision-summary">
+        <strong className="audit-stat-number tabular"><CountUp value={rows.length} delay={.24} /></strong>
+        <span>{kind === "act" ? "Act sections cited" : "Rules cited"}</span>
+      </div>
       {selected && <button className="audit-chart-clear" onClick={() => onSelect("")}>Clear {selected} filter</button>}
     </div>
   );

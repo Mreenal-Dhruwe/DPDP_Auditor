@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronLeft, ChevronRight, CircleCheck, CodeXml, FileCode2, X } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, CircleCheck, CodeXml, Download, FileCode2, X } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { CodeViewer } from "../../components/CodeViewer";
@@ -21,6 +21,7 @@ export function FindingInspector({ findings, index, onChange, onClose }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const opener = useRef<Element | null>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
   const [lastFinding, setLastFinding] = useState<Finding>();
   const current = findings[index];
   // Preserve the content through the dialog's closing transition.
@@ -33,6 +34,7 @@ export function FindingInspector({ findings, index, onChange, onClose }: {
       if (!element.open) {
         opener.current = document.activeElement;
         element.showModal();
+        closeButton.current?.focus({ preventScroll: true });
       }
       viewport.current?.scrollTo(0, 0);
     } else if (element.open) {
@@ -57,7 +59,7 @@ export function FindingInspector({ findings, index, onChange, onClose }: {
               {f ? Math.max(1, index + 1) : 0} of {findings.length}
               <button className="icon-btn" aria-label="Next finding" disabled={index < 0 || index === findings.length - 1} onClick={() => onChange(findings[index + 1])}><ChevronRight /></button>
             </div>
-            <button className="icon-btn audit-close" aria-label="Close finding details" onClick={onClose} autoFocus><X size={19} /></button>
+            <button ref={closeButton} className="icon-btn audit-close" aria-label="Close finding details" onClick={onClose}><X size={19} /></button>
           </header>
           <div className="audit-dialog-scroll" ref={viewport}>
             {f && <div key={f.id}>
@@ -96,7 +98,7 @@ export function FindingInspector({ findings, index, onChange, onClose }: {
               <div className="audit-detail-extra">
                 <LawCard law={f.law} penalty={f.penalty} disclaimer={report.disclaimer} />
                 <section className="panel">
-                  <h2 className="type-pixel">Export the report</h2>
+                  <h2 className="type-pixel"><Download aria-hidden="true" /> Export the report</h2>
                   <p className="note">Includes all {report.summary.total} findings in this report.</p>
                   <ExportButtons scanId={scanId} target={report.target} />
                 </section>

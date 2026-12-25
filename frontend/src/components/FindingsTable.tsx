@@ -35,7 +35,7 @@ export function FindingFilters({ findings, filters, list, onChange }: {
             const on = severities.includes(s);
             return (
               <button key={s} aria-pressed={on} className={`sev-${s}`}
-                onClick={() => set({ severities: on ? severities.filter(x => x !== s) : [...severities, s] })}>
+                onClick={() => set({ severities: on ? [] : [s] })}>
                 <i />{SEVERITY_LABEL[s]} <b>{scope.filter(f => f.severity === s).length}</b>
               </button>
             );

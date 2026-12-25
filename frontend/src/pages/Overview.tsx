@@ -1,7 +1,7 @@
 // Both report routes share this workspace. The URL keeps filters, presentation and selection.
 import { ArrowRight, ArrowUpRight, Columns3, FileChartColumn, Fingerprint, ListChecks, ShieldCheck } from "lucide-react";
-import { useReducedMotion } from "motion/react";
 import { useMemo, useRef } from "react";
+import { preload } from "react-dom";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { FindingFilters, FindingsTable } from "../components/FindingsTable";
 import { ProvisionChart } from "../components/ProvisionChart";
@@ -16,6 +16,9 @@ import { scanBase } from "../lib/paths";
 import { useScan } from "./ScanLayout";
 import { FindingMap } from "./overview/FindingMap";
 import { FindingInspector } from "./overview/FindingInspector";
+import { AnalyticsCard, AnalyticsDial, CountUp } from "./overview/AnalyticsMotion";
+import { useOverviewReducedMotion } from "./overview/useOverviewReducedMotion";
+import evidenceLandscape from "./overview/evidence-landscape.jpg";
 import "./overview/overview.css";
 
 const KIND_LABEL: Record<string, string> = {
@@ -29,14 +32,16 @@ const KIND_LABEL: Record<string, string> = {
 };
 
 export function Overview() {
+  preload(evidenceLandscape, { as: "image" });
   const { scanId, report } = useScan();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const reduced = useReducedMotion();
+  const reduced = useOverviewReducedMotion();
   const list = params.get("view") === "list";
-  const filters = useMemo(() => readFilters(params), [params]);
-  const filterKey = writeFilters(filters).toString();
+  const requested = readFilters(params);
+  const filterKey = writeFilters({ ...requested, severities: requested.severities.slice(0, 1) }).toString();
+  const filters = useMemo(() => readFilters(new URLSearchParams(filterKey)), [filterKey]);
   const inCategory = useMemo(() => filters.category
     ? report.findings.filter((f) => f.category === filters.category)
     : report.findings, [report, filters.category]);
@@ -88,23 +93,23 @@ export function Overview() {
       <div ref={controls} className="audit-explorer">
         <FindingFilters findings={report.findings} filters={filters} list={list} onChange={update} />
         {!list && (
-          <FindingMap key={filterKey} findings={inView} onInspect={inspect}
+          <FindingMap key={filterKey} findings={inView} inspecting={!!current} onInspect={inspect}
             onList={(rule) => showMatches({ rule }, true)} />
         )}
         <FindingsTable key={`${filterKey}:${list}`} findings={inView} total={report.summary.total}
           list={list} onInspect={inspect} />
 
-        <div className="audit-charts">
-          <section className="audit-confidence-card">
+        <div className="audit-charts" aria-label="Scan analytics">
+          <AnalyticsCard className="audit-confidence-card">
             <Breakdown findings={inCategory} selected={filters.severities}
               onToggle={(s) => showMatches({ severities: filters.severities.includes(s)
-                ? filters.severities.filter((x) => x !== s) : [...filters.severities, s] })} />
-          </section>
-          <section className="audit-provision-card">
+                ? [] : [s] })} />
+          </AnalyticsCard>
+          <AnalyticsCard className="audit-provision-card">
             <ProvisionChart findings={inCategory} selected={filters.provision} onSelect={(provision) => showMatches({ provision })} />
-          </section>
+          </AnalyticsCard>
+          <ScanInsights scanId={scanId} findings={inView} />
         </div>
-        <ScanInsights scanId={scanId} findings={inView} />
       </div>
       <p className="footnote">{report.disclaimer}</p>
     </section>
@@ -139,7 +144,7 @@ function Breakdown({ findings, selected, onToggle }: { findings: Finding[]; sele
         </div>
       </div>
       <div className="audit-columns" role="group" aria-label="Filter by severity">
-        {rows.map((r) => (
+        {rows.map((r, index) => (
           <button
             key={r.severity}
             type="button"
@@ -151,9 +156,11 @@ function Breakdown({ findings, selected, onToggle }: { findings: Finding[]; sele
           >
             <span className="audit-bar-slot" aria-hidden="true">
               <span className="audit-bar" style={{ height: `${((r.high + r.review) / max) * 88}%` }}>
-                <b>{r.high + r.review}</b>
-                {r.high > 0 && <i className="audit-confirmed" style={{ flexGrow: r.high }} />}
-                {r.review > 0 && <i className="audit-unconfirmed" style={{ flexGrow: r.review }} />}
+                <b><CountUp value={r.high + r.review} delay={.16 + index * .07} /></b>
+                <span className="audit-bar-fill" style={{ transitionDelay: `${120 + index * 70}ms` }}>
+                  {r.high > 0 && <i className="audit-confirmed" style={{ flexGrow: r.high }} />}
+                  {r.review > 0 && <i className="audit-unconfirmed" style={{ flexGrow: r.review }} />}
+                </span>
               </span>
             </span>
             <span className="audit-axis-label"><i />{SEVERITY_LABEL[r.severity]}</span>
@@ -176,14 +183,12 @@ function ScanInsights({ scanId, findings }: { scanId: string; findings: Finding[
   const resolved = findings.filter((f) => statusOf(f.id) === STATUSES[3]).length;
 
   return (
-    <div className="audit-insights">
-      <section>
+    <>
+      <AnalyticsCard className="audit-coverage-card">
         <h2><ShieldCheck /> Scan coverage</h2>
         <div className="audit-coverage-stat">
-          <div className="audit-coverage-ring" style={{ background: `conic-gradient(#cce5dc ${total ? checked / total : 0}turn, #ffffff19 0)` }}>
-            <strong className="tabular">{checked}<span>/{total}</span></strong>
-          </div>
-          <p>Rules checked automatically</p>
+          <AnalyticsDial value={checked} total={total} label="Rules checked automatically" />
+          <AnalyticsDial value={findings.length - toConfirm} total={findings.length} label="High confidence" delay={.22} />
         </div>
         <div className="chips">
           {Object.entries(coverage?.files_by_kind ?? {})
@@ -195,10 +200,10 @@ function ScanInsights({ scanId, findings }: { scanId: string; findings: Finding[
             ))}
         </div>
         <small>No finding for a checked rule means its detector saw no sign of the problem, not that the code is compliant.</small>
-      </section>
-      <section>
+      </AnalyticsCard>
+      <AnalyticsCard className="audit-personal-card">
         <h2><Fingerprint /> Personal data exposed</h2>
-        <strong className="tabular">{pii.length}</strong>
+        <strong className="audit-stat-number tabular"><CountUp value={pii.length} /></strong>
         <p>
           kinds of personal data in {files} file{files === 1 ? "" : "s"}
         </p>
@@ -213,13 +218,13 @@ function ScanInsights({ scanId, findings }: { scanId: string; findings: Finding[
         ) : (
           <small>No finding in view names a personal-data field.</small>
         )}
-      </section>
-      <section>
+      </AnalyticsCard>
+      <AnalyticsCard className="audit-review-card">
         <h2><ListChecks /> Review queue</h2>
-        <strong className="tabular">{toConfirm}</strong>
+        <strong className="audit-stat-number tabular"><CountUp value={toConfirm} /></strong>
         <p>findings to confirm against the project (medium or low confidence)</p>
         <div className="track">
-          <i style={{ transform: `scaleX(${findings.length ? resolved / findings.length : 0})` }} />
+          <i style={{ width: `${findings.length ? (resolved / findings.length) * 100 : 0}%` }} />
         </div>
         <small className="tabular">
           {resolved} of {findings.length} marked resolved (cleared when you reload or leave)
@@ -227,7 +232,7 @@ function ScanInsights({ scanId, findings }: { scanId: string; findings: Finding[
         <Link className="audit-board-link" to={`${scanBase(scanId)}/findings`}>
           Open the review board <ArrowRight aria-hidden="true" />
         </Link>
-      </section>
-    </div>
+      </AnalyticsCard>
+    </>
   );
 }
