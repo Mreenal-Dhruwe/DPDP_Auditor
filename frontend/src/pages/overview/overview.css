@@ -498,8 +498,8 @@ html:has(.audit-inspector[open]) { overflow: hidden; }
   transition-duration: 155ms, 210ms, 210ms, 210ms;
 }
 .audit-inspector::backdrop {
-  background: #000a;
-  backdrop-filter: grayscale(1) blur(3px);
+  /* A fixed scrim avoids sampling the entire large SVG again on first paint. */
+  background: radial-gradient(ellipse, #101010ca, #030303e6);
   opacity: 0;
   transition: opacity 150ms ease-out, display 160ms allow-discrete, overlay 160ms allow-discrete;
 }
@@ -527,7 +527,8 @@ html:has(.audit-inspector[open]) { overflow: hidden; }
   position: absolute;
   z-index: -1;
   pointer-events: none;
-  inset: -18% -14%;
+  /* A fixed light layer cannot expose a moving edge at either extreme. */
+  inset: 0;
   background: radial-gradient(ellipse at 25% 60%, #ffffff20, transparent 53%),
     radial-gradient(ellipse at 63% 16%, #ffffff12, transparent 35%);
 }
@@ -590,8 +591,8 @@ html:has(.audit-inspector[open]) { overflow: hidden; }
   position: absolute;
   z-index: -1;
   inset: -6%;
-  filter: grayscale(1);
-  background: linear-gradient(180deg, #0000, #000a), url("./evidence-landscape.jpg") center 36% / cover;
+  background: linear-gradient(180deg, #0000, #000a), url("./evidence-landscape.jpg") center 36% / cover, #111;
+  background-blend-mode: normal, luminosity;
 }
 .audit-evidence {
   background: #101010ed;
@@ -663,9 +664,8 @@ html:has(.audit-inspector[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .audit-overview .heading, .audit-filters { animation: audit-drop .35s var(--ease-out) backwards; }
-  .audit-cluster[data-selected=true] .audit-spokes { stroke-dasharray: 1; animation: audit-trace .5s var(--ease-out) both; }
   .audit-fold[data-open=true] .audit-rule-info { animation: audit-drop .25s var(--ease-out); }
-  .audit-inspector[open] .audit-scenic::before { animation: audit-scenic-drift 14s ease-in-out infinite alternate; }
+  .audit-inspector[open] .audit-scenic::before { animation: audit-scenic-drift 14s 210ms ease-in-out infinite alternate both; }
   .audit-inspector[open] .audit-dialog-frame::before { animation: audit-light 9s ease-in-out infinite alternate; }
   .audit-charts section[data-revealed=false] {
     opacity: .02;
@@ -683,7 +683,6 @@ html:has(.audit-inspector[open]) { overflow: hidden; }
   .audit-review-card[data-revealed=true] .track i { animation: audit-progress .9s .17s var(--ease-out) both; }
 }
 @keyframes audit-drop { from { opacity: 0; transform: translateY(-8px); } }
-@keyframes audit-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes audit-ring-fill { from { stroke-dasharray: 0 100; } }
 @keyframes audit-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes audit-scenic-drift {
@@ -691,6 +690,6 @@ html:has(.audit-inspector[open]) { overflow: hidden; }
   to { transform: translate3d(3%, -3%, 0) scale(1.07); }
 }
 @keyframes audit-light {
-  from { transform: translate3d(-5%, 10%, 0); opacity: .66; }
-  to { transform: translate3d(16%, -18%, 0); opacity: 1; }
+  from { opacity: .6; }
+  to { opacity: 1; }
 }

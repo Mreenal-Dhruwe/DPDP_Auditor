@@ -34,6 +34,9 @@
   display: flex;
   flex-direction: column;
   contain: layout style;
+  /* The sheet itself samples the map. A child inside the opacity layer
+     would only sample the transparent surface of the sheet. */
+  backdrop-filter: blur(3px) saturate(160%);
   will-change: transform, opacity;
   width: min(402px, 100%);
   height: min(570px, calc(100% - 119px));
@@ -61,7 +64,6 @@
   border-radius: inherit;
   corner-shape: squircle;
   background: var(--sheet-reflections, none) center / 100% 100%, #ffffff14;
-  backdrop-filter: blur(6px);
   box-shadow: inset 1.5px 1.5px 1px -.5px #ffffff30, inset -1px -1px 1px #ffffff12,
     inset 0 0 0 1px #ffffff24, 0 0 0 .5px #ffffff38, 0 18px 40px #0004;
 }
@@ -137,7 +139,7 @@
   border-radius: 16px;
   transition: background 200ms;
 }
-.audit-rule[data-expanded=true] { background: #ffffff10; }
+.audit-rule[data-expanded=true] { background: #ffffff08; }
 .audit-rule .audit-fold { transition-duration: 300ms, 180ms; }
 .audit-rule-toggle {
   width: 100%;
@@ -175,7 +177,6 @@
 
 @media (max-width: 760px) {
   .audit-map .audit-rail.audit-glass-sheet { height: calc(100% - 102px); }
-  .audit-glass-material { backdrop-filter: blur(9px) brightness(.68); }
   .audit-rule-toggle { gap: 7px; padding-inline: 8px; }
   .audit-glyph { width: 22px; }
 }
@@ -184,7 +185,7 @@
   .audit-rule-actions button { padding-inline: 7px; font-size: .81rem; gap: 5px; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .audit-glass-material { backdrop-filter: none; background: var(--stage-surface); }
+  .audit-map .audit-rail.audit-glass-sheet { backdrop-filter: none; background: var(--stage-surface); }
 }
 @media (prefers-reduced-motion: reduce) {
   .audit-map .audit-rail.audit-glass-sheet, .audit-glass-scrim, .audit-rule-highlight { transition: none; }

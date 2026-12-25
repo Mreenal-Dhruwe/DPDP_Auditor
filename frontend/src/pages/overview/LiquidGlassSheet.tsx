@@ -42,7 +42,7 @@ function refractionMap(width: number, height: number) {
       // Two soft opposing reflections catch the curved bezel.
       const light = Math.exp(-((u + v + 1.22) ** 2) * 3) + .8 * Math.exp(-((u + v - 1.3) ** 2) * 4);
       image.data[i] = image.data[i + 1] = image.data[i + 2] = 255;
-      image.data[i + 3] = light * (12 + 46 * rim) + 5 * rim;
+      image.data[i + 3] = (light * 38 + 4) * rim;
     }
   }
   ctx.putImageData(image, 0, 0);

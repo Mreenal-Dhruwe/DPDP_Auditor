@@ -63,7 +63,7 @@ export function FindingInspector({ findings, index, onChange, onClose }: {
             <button ref={closeButton} className="icon-btn audit-close" aria-label="Close finding details" onClick={dismiss}><X size={19} /></button>
           </header>
           <div className="audit-dialog-scroll" ref={viewport}>
-            {f && <div key={f.id}>
+            {f && <div>
               <article className="audit-detail" aria-labelledby="audit-detail-title">
                 <div className="audit-properties">
                   <div>
@@ -86,7 +86,7 @@ export function FindingInspector({ findings, index, onChange, onClose }: {
                     <div className="between">
                       <h2 className="type-pixel"><CodeXml /> Evidence</h2><span className="chip">{f.scope} scope</span>
                     </div>
-                    <CodeViewer finding={f} />
+                    <CodeViewer key={f.id} finding={f} />
                     {f.context && f.line !== null && <>
                       <h3>What the detector saw</h3><p className="evidence mono">{f.evidence}</p>
                     </>}

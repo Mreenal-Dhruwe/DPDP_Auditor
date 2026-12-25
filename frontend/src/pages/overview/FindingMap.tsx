@@ -242,6 +242,24 @@ function Network({ groups, selected, hover, hoverRule, inspecting, panelOpen, on
     });
   }, [focus, groups, dim, spin.svg]);
 
+  // Keep the projected SVG stable on selection. Only the old and new dots change.
+  useLayoutEffect(() => {
+    const svg = spin.svg.current;
+    if (!svg || !selected) return;
+    const group = graph.hubs.findIndex(hub => hub.id === selected.rule_id);
+    if (group < 0) return;
+    const cluster = svg.querySelectorAll(".audit-cluster")[group];
+    const dot = cluster.querySelectorAll(".audit-dot")[graph.hubs[group].hits.indexOf(selected)];
+    if (!dot) return;
+    const old = svg.querySelector('.audit-dot[tabindex="0"]');
+    old?.setAttribute("tabindex", "-1");
+    old?.setAttribute("aria-pressed", "false");
+    old?.closest(".audit-cluster")?.removeAttribute("data-selected");
+    cluster.setAttribute("data-selected", "true");
+    dot.setAttribute("tabindex", "0");
+    dot.setAttribute("aria-pressed", "true");
+  }, [spin.svg, selected, graph]);
+
   function move(e: PointerEvent<HTMLDivElement>) {
     const { clientX, clientY, currentTarget: target } = e;
     const rect = target.getBoundingClientRect();
@@ -321,7 +339,7 @@ function Network({ groups, selected, hover, hoverRule, inspecting, panelOpen, on
       <div className="audit-camera" style={{ transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})` }}>
         <div className="audit-parallax">
           <div className="audit-rotor">
-            <MapNodes svg={spin.svg} graph={graph} selected={selected} onHover={onHover} onPick={onPick} onRule={onRule} />
+            <MapNodes svg={spin.svg} graph={graph} onHover={onHover} onPick={onPick} onRule={onRule} />
           </div>
         </div>
       </div>
@@ -345,10 +363,9 @@ interface MapGesture {
   moved: boolean;
 }
 
-const MapNodes = memo(function MapNodes({ svg, graph, selected, onHover, onPick, onRule }: {
+const MapNodes = memo(function MapNodes({ svg, graph, onHover, onPick, onRule }: {
   svg: RefObject<SVGSVGElement | null>;
   graph: NetworkLayout;
-  selected?: Finding;
   onHover: (f?: Finding) => void;
   onPick: PickFinding;
   onRule: (rule: string) => void;
@@ -358,7 +375,7 @@ const MapNodes = memo(function MapNodes({ svg, graph, selected, onHover, onPick,
   // Roving focus keeps keyboard traversal short even on large scans.
   const input = (finding: Finding, hub: boolean) => ({
     role: "button",
-    tabIndex: !hub && finding === (selected ?? graph.hubs[0].hits[0]) ? 0 : -1,
+    tabIndex: !hub && finding === graph.hubs[0].hits[0] ? 0 : -1,
     "aria-label": hub ? `Preview rule ${finding.rule_id}` : `${finding.rule_id}, ${finding.title}, ${describeLocation(finding)}`,
     onPointerMove: (e: PointerEvent) => { if (e.pointerType === "mouse" && !e.buttons) onHover(finding); },
     onPointerLeave: () => onHover(),
@@ -386,15 +403,15 @@ const MapNodes = memo(function MapNodes({ svg, graph, selected, onHover, onPick,
         <path className="audit-links-path" />
         <path className="audit-file-links" />
         {graph.hubs.map(({ id, hits, dots, size }) => (
-          <g key={id} className="audit-cluster" data-selected={selected?.rule_id === id}>
-            <path className="audit-spokes" pathLength="1" />
+          <g key={id} className="audit-cluster">
+            <path className="audit-spokes" />
             <g className="audit-hub" {...input(hits[0], true)}>
               <circle r={size + 7} /><circle r={size + 3} /><circle r={size} />
               <text y={-size - 12} dominantBaseline="central" textAnchor="middle">{id.replace(/^DPDP-/, "")}</text>
             </g>
             {dots.map(({ finding }) => (
               <g key={finding.id} className="audit-dot"
-                aria-pressed={selected === finding} {...input(finding, false)}>
+                aria-pressed={false} {...input(finding, false)}>
                 <circle r={dots.length > 85 ? 4.8 : 7.5} />
                 <circle r={finding.confidence === "high" ? 3.3 : 2.6} />
               </g>

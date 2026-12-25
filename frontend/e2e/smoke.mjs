@@ -130,6 +130,12 @@ async function scanAndCheck(page, start, label, timeoutMs) {
     await page.keyboard.press("Enter");
     await page.waitForSelector(".audit-inspector[open]");
     check(await page.locator(".audit-inspector").evaluate(dialog => dialog.matches(":modal")), "a dot opens a modal");
+    check(await page.locator(".audit-dialog-frame").evaluate(frame => {
+      const light = frame.getAnimations({ subtree: true }).find(a => a.animationName === "audit-light");
+      if (light) light.currentTime = light.effect.getTiming().duration;
+      const style = getComputedStyle(frame, "::before");
+      return style.transform === "none" && style.left === "0px" && style.right === "0px";
+    }), "the lighting cycle keeps both dialog edges covered");
     await page.keyboard.press("Escape");
     await page.waitForSelector(".audit-inspector[open]", { state: "detached" });
     check(await page.isVisible(".audit-dot[aria-pressed=true]"), "closing details preserves the selected dot");
