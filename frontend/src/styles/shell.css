@@ -3,7 +3,8 @@
 .workspace {
   --dock-gutter: max(clamp(12px, 2.6vw, 32px), env(safe-area-inset-right));
   --dock-size: clamp(40px, 11vw, 48px);
-  --workspace-header-height: calc(max(8px, env(safe-area-inset-top)) + var(--dock-size) + 4px);
+  --dock-top: max(clamp(14px, 1.5vw, 18px), env(safe-area-inset-top));
+  --workspace-header-height: calc(var(--dock-top) + var(--dock-size) + 4px);
   min-height: 100vh;
 }
 

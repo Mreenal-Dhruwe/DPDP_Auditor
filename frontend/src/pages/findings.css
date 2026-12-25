@@ -1,0 +1,65 @@
+.workspacepage .board .stack {
+  background: linear-gradient(#18181a, #101010 380px);
+  border-color: #ffffff10;
+  border-radius: 22px;
+}
+.workspacepage .column.over .stack { border-color: #ffffff65; }
+.board .column h2 small {
+  background: #262628;
+  color: white;
+  border-radius: 20px;
+}
+.board .colhint, .board .cardtop .mono { color: var(--audit-muted); }
+.board .finding-card {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 145px;
+  padding: 16px;
+  transition: border-color .22s, box-shadow .22s, opacity .16s;
+}
+.board .finding-card::before { content: none; }
+.board .finding-card:is(:hover, :focus-within) {
+  border-color: #ffffff45;
+  box-shadow: 0 6px 18px #0004;
+}
+.board .cardtitle { font-size: 1rem; line-height: 1.42; }
+.board .cardtitle:hover { color: white; }
+.board .cardtitle::after { border-radius: 17px; }
+.board .cardbottom {
+  padding-top: 12px;
+  border-top: 1px solid #ffffff14;
+}
+.board .cardloc { font-size: .8rem; }
+.board .cardloc svg { align-self: flex-start; margin-top: 3px; }
+.workspacepage .reviewselect.compact {
+  min-height: 32px;
+  padding-left: 11px;
+  font-size: .81rem;
+  cursor: pointer;
+}
+.workspacepage .reviewselect:hover { background-color: #ffffff1c; }
+.workspacepage .audit-rows td.review { cursor: default; }
+.drawer.audit-overview {
+  background: #0f0f0f;
+  border-color: var(--audit-edge);
+}
+.drawer .drawerbar {
+  background: linear-gradient(#222225f5, #171719ef);
+  border-color: var(--audit-edge);
+}
+.findingview {
+  --panel: #181818;
+  --raised: #222;
+  --edge-soft: #282828;
+  --faint: #aaa;
+}
+.findingview :is(.chip, .chips li) { background: #1b1b1b; border-color: #363636; }
+.findingview :is(.code, .evidence) { background: #0d0d0d; border-color: #333; }
+.findingview .icon-btn { border-radius: 50%; }
+.findingview .heading h1 { overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+  .workspacepage .audit-results { animation: findings-enter .25s var(--ease-out); }
+  .workspacepage .audit-curtain > div { backdrop-filter: blur(4px); }
+  @keyframes findings-enter {
+    from { opacity: 0; transform: translateY(6px); }
+  }
+}

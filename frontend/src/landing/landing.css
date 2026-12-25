@@ -291,6 +291,9 @@
 .pastel-caption-lead {
   white-space: nowrap;
 }
+.pastel-caption :is(.lucide-shield-check, .lucide-file-lock-2) {
+  color: #087853;
+}
 .pastel-caption svg {
   display: inline-block;
   width: 1.15em;

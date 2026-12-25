@@ -204,7 +204,7 @@ export function NewScan() {
               <span className="scan-upload-icon"><UploadCloud size={30} aria-hidden="true" /></span>
               <span className="scan-upload-copy">
                 <strong className={file ? undefined : "type-pixel"}>{file ? file.name : "Drop a .zip of the project here"}</strong>
-                <span>{file ? `${formatBytes(file.size)} · choose a different file` : "or browse files"}</span>
+                <span>{file ? `${formatBytes(file.size)} · choose a different file` : import.meta.env.VITE_STATELESS ? "or browse files · up to 4 MB" : "or browse files"}</span>
               </span>
             </label>
           ) : (
@@ -266,7 +266,7 @@ export function NewScan() {
             </div>
           ))}
           <small>
-            Evidence in reports is masked. Scans are private to this tab: they are cleared when you reload or leave, and the server deletes them after 30 minutes.
+            Evidence in reports is masked. Scans are private to this tab and expire after 30 minutes or when you reload or leave.
           </small>
         </section>
         <section className="samplelist" id="samples" hidden={samples.length === 0}>

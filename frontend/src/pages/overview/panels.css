@@ -1,0 +1,8 @@
+.audit-summary, .audit-featured button, .audit-charts section, .board .finding-card, .findingview .panel, .report-box {
+  border: 1px solid #ffffff15;
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse 110% 110% at var(--glow-x, 96%) 0%, #ffffff1b, transparent 63%),
+    linear-gradient(155deg, #181818, #101010 55%, #0b0b0b);
+  box-shadow: inset 0 1px #ffffff04;
+}

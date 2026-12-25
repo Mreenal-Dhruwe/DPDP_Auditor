@@ -70,7 +70,7 @@ export function ReportError({ scanId, status, message }: { scanId: string; statu
         {sample && gone
           ? "There is no saved sample with that name. Saved samples are listed on the saved samples page."
           : gone
-            ? "Scans belong to the tab that started them. They are cleared when you reload or leave, and the server deletes them 30 minutes after they were created. Start a new scan, or open a saved sample."
+            ? "Scans belong to the tab that started them. They expire after 30 minutes or when you reload or leave. Start a new scan, or open a saved sample."
             : message}
       </Notice>
       <div className="formactions">

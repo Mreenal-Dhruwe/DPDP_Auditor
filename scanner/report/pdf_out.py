@@ -20,12 +20,52 @@ class PdfUnavailable(Exception):
 def render_pdf(report: Report, catalogue: RuleCatalogue | None = None) -> bytes:
     try:
         from weasyprint import HTML  # imported here: loading it fails without Pango
-    except (ImportError, OSError) as exc:
-        raise PdfUnavailable(
-            "PDF export needs WeasyPrint's system libraries (Pango); use the HTML report, "
-            "or run the Docker image where they are installed"
-        ) from exc
+    except (ImportError, OSError):
+        return portable_pdf(report)
     return HTML(string=render_html(report, catalogue)).write_pdf()
+
+
+def portable_pdf(report: Report) -> bytes:
+    """Generate a paginated report on hosts without native text layout libraries."""
+    from io import BytesIO
+    from xml.sax.saxutils import escape
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import getSampleStyleSheet
+    from reportlab.platypus import Paragraph, SimpleDocTemplate
+
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, title=report.tool, leftMargin=40,
+                            rightMargin=40, topMargin=42, bottomMargin=48)
+    styles = getSampleStyleSheet()
+    story = []
+
+    def line(value: str, style: str = "BodyText") -> None:
+        story.append(Paragraph(escape(value), styles[style]))
+
+    line(report.tool, "Title")
+    line(report.target, "Heading2")
+    line(f"{report.generated_at.isoformat()} | Rules {report.rules_version}")
+    line(f"{report.files_scanned} files scanned | {report.summary.total} findings")
+    line(" | ".join(f"{level.title()} {n}" for level, n in report.summary.by_severity.items()))
+    line(report.disclaimer)
+    if report.coverage:
+        line(f"Checked {len(report.coverage.rules_checked)} rules automatically.")
+        if report.coverage.rules_not_checked:
+            line("Manual review: " + ", ".join(report.coverage.rules_not_checked))
+    for finding in report.findings:
+        line(f"{finding.rule_id} - {finding.title}", "Heading3")
+        line(f"{finding.severity.upper()} | {finding.confidence} confidence | {finding.location}")
+        line(finding.severity_reason)
+        line("Evidence: " + finding.evidence)
+        line("Fix: " + finding.fix)
+        line(", ".join(finding.law.act + finding.law.rules) + " - " + finding.law.requirement)
+        line("Maximum penalty: " + finding.penalty.cap)
+
+    def footer(canvas, document):
+        canvas.drawRightString(A4[0] - 40, 24, f"Page {document.page}")
+
+    doc.build(story, onFirstPage=footer, onLaterPages=footer)
+    return buffer.getvalue()
 
 
 def write_pdf(report: Report, out_dir: Path | str, catalogue: RuleCatalogue | None = None) -> Path:

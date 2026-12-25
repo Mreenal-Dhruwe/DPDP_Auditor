@@ -1,0 +1,131 @@
+/* Native pickers keep keyboard, touch and form behavior. Older browsers
+   retain the system menu and the existing trigger chevrons. */
+@supports (appearance: base-select) {
+  :is(.audit-fields select, .catalogue-category select, .reviewselect, .audit-page-jump select) {
+    &, &::picker(select) { appearance: base-select; }
+    display: inline-flex;
+    align-items: center;
+    &::picker-icon { display: none; }
+    &::picker(select) {
+      margin-block: 7px;
+      min-width: min(238px, 90vw);
+      max-width: min(390px, 92vw);
+      max-height: min(480px, 58dvh);
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: #ffffff38 transparent;
+      padding: 6px;
+      border-radius: 25px;
+      border: 1px solid #ffffff21;
+      background: linear-gradient(135deg, #252527, #1d1d1f 70%);
+      box-shadow: inset 0 1px #ffffff0c, 0 14px 32px #0006;
+      color: #f3f3f4;
+      font: inherit;
+      font-size: .92rem;
+      font-weight: 500;
+    }
+    & option {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-height: 46px;
+      padding: 10px 15px;
+      border-radius: 23px;
+      line-height: 1.4;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+      background: transparent;
+      color: inherit;
+      transition: background-color .14s;
+    }
+    & option:is(:hover, :focus-visible) { background: #ffffff10; color: white; }
+    & option:focus-visible { outline: 1px solid #ffffff50; outline-offset: -1px; }
+    & option::before {
+      content: "";
+      width: 19px;
+      height: 19px;
+      flex: none;
+      background: #aaa9b0;
+      mask: var(--glyph) center / contain no-repeat;
+    }
+    & option:is(:hover, :focus-visible)::before { background: white; }
+    & option:checked::before { background: #ff87c7; }
+    & option::checkmark { order: 1; margin-left: auto; color: #ff9ad0; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &::picker(select) {
+        opacity: 0;
+        transform: scale(.99);
+        transition: opacity .15s, transform .15s cubic-bezier(.22,1,.36,1),
+          display .15s allow-discrete, overlay .15s allow-discrete;
+      }
+      &:open::picker(select) {
+        opacity: 1;
+        transform: scale(1);
+        transition-duration: .25s;
+        @starting-style { opacity: 0; transform: scale(.97); }
+      }
+    }
+  }
+
+  .audit-rows .audit-page-jump select {
+    &::picker(select) {
+      min-width: 110px;
+      max-height: min(320px, 50dvh);
+      border-radius: 20px;
+    }
+    & option { min-height: 36px; padding: 6px 12px; }
+    & option::before { content: none; }
+  }
+
+  /* Keep long selected rule titles clear of the chevron at narrow widths. */
+  .audit-overview .audit-fields select {
+    position: relative;
+    background-image: none;
+    &::picker-icon {
+      content: "";
+      display: block;
+      position: absolute;
+      inset: 1px 0 1px auto;
+      width: 40px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23bcbec9'/%3E%3C/svg%3E") right 12px center no-repeat,
+        linear-gradient(90deg, transparent, #19191b 30%);
+    }
+  }
+
+  select.reviewselect::picker(select) {
+    min-width: min(200px, 90vw);
+    background: linear-gradient(125deg, #ffffff19, #ffffff03), #10152273;
+    backdrop-filter: blur(16px) saturate(145%);
+    border-color: #ffffff42;
+    box-shadow: inset 0 1px 3px #ffffff26, 0 10px 24px #0003;
+    text-shadow: 0 1px 3px #0009;
+  }
+  .reviewselect option::checkmark { color: #fff; }
+  .reviewselect option:checked::before { background: white; }
+
+  /* Small stroke masks keep option labels plain text for native type-ahead. */
+  :is(.audit-fields, .catalogue-category, .reviewselect) {
+    & option { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16M4 12h16M4 19h10'/%3E%3C/svg%3E"); }
+    & option[value=""] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'/%3E%3C/svg%3E"); }
+    & option[value="Notice"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3h14v18H5zM9 8h6M9 12h6M9 16h3'/%3E%3C/svg%3E"); }
+    & option[value="Consent"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16v16H4zM8 12l3 3 5-6'/%3E%3C/svg%3E"); }
+    & option[value="Security"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM9 11l2 2 4-4'/%3E%3C/svg%3E"); }
+    & option[value="Third parties"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2'/%3E%3C/svg%3E"); }
+    & option[value="Transfers"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h18l-4-4M21 17H3l4 4'/%3E%3C/svg%3E"); }
+    & option[value="Breach"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3L2 20h20zM12 9v4M12 16v.5'/%3E%3C/svg%3E"); }
+    & option[value="Retention"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9M12 7v5l4 2'/%3E%3C/svg%3E"); }
+    & option[value="Children"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9M9 10v1M15 10v1M9 15q3 3 6 0'/%3E%3C/svg%3E"); }
+    & option[value="Rights"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M5 21h14M4 6h16M5 6l-3 8h6zM19 6l-3 8h6z'/%3E%3C/svg%3E"); }
+    & option[value^="DPDP-"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3h14v18H5zM8 8h8M8 14l3 3 5-6'/%3E%3C/svg%3E"); }
+    & option[value="Open"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9'/%3E%3C/svg%3E"); }
+    & option[value="Triaged"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4h14l-4 5 4 5H5'/%3E%3C/svg%3E"); }
+    & option[value="In progress"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 9 9M12 3v9h9Q21 3 12 3'/%3E%3C/svg%3E"); }
+    & option[value="Resolved"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 11a9 9 0 1 1-6-8M8 11l4 4 9-11'/%3E%3C/svg%3E"); }
+    & option[value="high" i] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19v-4M12 19V9M20 19V3'/%3E%3C/svg%3E"); }
+    & option[value="medium" i] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19v-4M12 19V9'/%3E%3C/svg%3E"); }
+    & option[value="low" i] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19v-4'/%3E%3C/svg%3E"); }
+  }
+}

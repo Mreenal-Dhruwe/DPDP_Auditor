@@ -24,7 +24,10 @@ function Controls({ step, value, select }: { step: number; value: number; select
     case 1: {
       const [label, percent] = phases[value];
       return <button type="button" className="demo-phase" aria-label={`${label}, ${percent}%. Advance scan preview`} onClick={() => select((value + 1) % phases.length)}>
-        <span className="between"><strong className="type-pixel">{label}</strong><b className="tabular">{percent}%</b></span>
+        <span className="between">
+          <strong className="type-pixel">{label}</strong>
+          <b className="tabular metric-accent" data-tone={percent === 100 ? "complete" : undefined}>{percent}%</b>
+        </span>
         <span className="track progress"><i style={{ transform: `scaleX(${percent / 100})` }} /></span>
       </button>;
     }
@@ -38,7 +41,11 @@ function Controls({ step, value, select }: { step: number; value: number; select
               <span><i style={{ width: i ? "72%" : "31%" }} /><b>{i ? 7 : 3}</b></span>
             </span>
           </button>)}
-        <div className="demo-status">{value === 0 ? "3 critical findings" : "8 high findings"}</div>
+        <div className="demo-status">
+          {value === 0
+            ? <span className="metric-accent" data-tone="critical">3 critical findings</span>
+            : "8 high findings"}
+        </div>
       </>;
     case 3:
       return <div className="workflow-columns">{[Circle, CircleDashed].map((Icon, i) =>
@@ -50,7 +57,7 @@ function Controls({ step, value, select }: { step: number; value: number; select
     case 4:
       return <><div className="cardtop"><SeverityBadge severity="high" /><ConfidenceMeter confidence="high" /></div>
         <button type="button" className="code demo-code" aria-expanded={!!value} aria-label="Show provision mapping for the flagged line" onClick={() => select(1 - value)}>
-          <span className="flagged"><span>12</span><code>api_key = "********"</code></span>
+          <span className="flagged"><span>12</span><code>api_key = "[MASKED]"</code></span>
         </button>
         <div className="demo-status">{value ? "DPDP Act §8(5) · Rule 6(1)(b)" : "View provision mapping"}</div>
       </>;

@@ -16,22 +16,13 @@
   transition-duration: 250ms;
 }
 
-.audit-map .audit-map-actions button[aria-controls="audit-rules"] {
-  background: #ffffff16;
-  border-color: #ffffff38;
-  box-shadow: inset 1px 1px 1px #ffffff1c, 0 8px 24px #0003;
-  transition: transform 380ms cubic-bezier(.34,1.56,.64,1), background 160ms var(--ease-out);
-}
-.audit-map .audit-map-actions button[aria-controls="audit-rules"]:is(:hover, [aria-expanded=true]) { background: #ffffff24; }
-.audit-map-actions button[aria-controls="audit-rules"]:active { transform: scale(.94); }
-
 /* Keep the landscape
    outside the translating lens so the backdrop samples real scenery. */
 .audit-map {
   --landscape-width: min(402px, 100%);
   --landscape-height: min(570px, calc(100% - 119px));
   --landscape-top: 58px;
-  --landscape-sky: min(144px, 22%);
+  --landscape-sky: min(68px, 10%);
 }
 .audit-landscape {
   position: absolute;
@@ -55,7 +46,6 @@
   right: 9px;
   --stage-surface: #1a1a1a;
   --stage-border: #ffffff24;
-  --panel-ease: cubic-bezier(.22, 1, .36, 1);
   display: flex;
   flex-direction: column;
   contain: layout style;
@@ -68,16 +58,6 @@
   padding: 0 9px 10px;
   color: var(--stage-fg);
   border-radius: 28px;
-  transform: translate3d(0, 100px, 0);
-  transition: transform 350ms var(--panel-ease), opacity 350ms var(--panel-ease), visibility 350ms;
-}
-/* Prepare the inert, transparent layer as the pointer approaches the trigger. */
-.audit-map:has([aria-controls="audit-rules"]:is(:hover, :focus-visible)) .audit-glass-sheet {
-  visibility: visible;
-}
-.audit-map .audit-rail.audit-glass-sheet[data-open=true] {
-  transform: translate3d(0, var(--sheet-drag, 0px), 0);
-  transition: transform 400ms var(--panel-ease), opacity 400ms var(--panel-ease);
 }
 .audit-map .audit-rail.audit-glass-sheet[data-dragging] { transition: none; }
 .audit-glass-material {
@@ -203,7 +183,7 @@
 .audit-rule-info button:hover svg:last-child { transform: translate(2px, -1px); }
 
 @media (max-width: 760px) {
-  .audit-map { --landscape-top: 43px; --landscape-height: calc(100% - 102px); --landscape-sky: 12%; }
+  .audit-map { --landscape-top: 43px; --landscape-height: calc(100% - 102px); --landscape-sky: 6%; }
   .audit-rule-toggle { gap: 7px; padding: 7px 8px; min-height: 62px; }
   .audit-rule-info .between { padding: 6px 0; }
   .audit-rule-info p { margin: 7px 0; }

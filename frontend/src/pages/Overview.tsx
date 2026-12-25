@@ -1,6 +1,6 @@
 // Both report routes share this workspace. The URL keeps filters, presentation and selection.
 import { ArrowRight, ArrowUpRight, Columns3, FileChartColumn, Fingerprint, ListChecks, ShieldCheck } from "lucide-react";
-import { memo, useCallback, useMemo, useRef } from "react";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { FindingFilters, FindingsTable } from "../components/FindingsTable";
 import { ProvisionChart } from "../components/ProvisionChart";
@@ -13,6 +13,7 @@ import type { Finding, Severity } from "../types/contract";
 import { SEVERITIES } from "../types/contract";
 import { scanBase } from "../lib/paths";
 import { useScan } from "./ScanLayout";
+import { OverviewActionDock, type DockPanel } from "./overview/RubberDock";
 import { FindingMap } from "./overview/FindingMap";
 import { FindingInspector } from "./overview/FindingInspector";
 import { AnalyticsCard, AnalyticsDial, CountUp } from "./overview/AnalyticsMotion";
@@ -39,6 +40,7 @@ export function Overview() {
   const location = useLocation();
   const reduced = useOverviewReducedMotion();
   const list = params.get("view") === "list";
+  const [panel, setPanel] = useState<DockPanel>();
   const requested = readFilters(params);
   const filterKey = writeFilters({ ...requested, severities: requested.severities.slice(0, 1) }).toString();
   const filters = useMemo(() => readFilters(new URLSearchParams(filterKey)), [filterKey]);
@@ -78,6 +80,7 @@ export function Overview() {
   }
 
   const showMatches = useCallback((patch: Partial<Filters>, asList = list) => {
+    setPanel(undefined);
     update({ ...filters, ...patch }, asList);
     controls.current?.scrollIntoView({ block: "start", behavior: reduced ? "instant" : "smooth" });
   }, [filters, list, reduced, update]);
@@ -94,18 +97,18 @@ export function Overview() {
           {!isSample(scanId) && <ExpiryNote scanId={scanId} />}
         </>}
       >
-        <div className="audit-links">
-          <Link to={`${scanBase(scanId)}/findings`}><Columns3 /> Review board</Link>
-          <Link to={`${scanBase(scanId)}/report`}><FileChartColumn /> Report and exports <ArrowUpRight /></Link>
-        </div>
+        <OverviewActionDock>
+          <Link draggable={false} to={`${scanBase(scanId)}/findings`}><Columns3 /> Review board</Link>
+          <Link draggable={false} to={`${scanBase(scanId)}/report`}><FileChartColumn /> Report and exports <ArrowUpRight /></Link>
+        </OverviewActionDock>
       </Heading>
 
       <FindingInspector findings={inView} index={index} onChange={inspect} onClose={close} />
       <div ref={controls} className="audit-explorer">
-        <FiltersBar findings={report.findings} filters={filters} list={list} onChange={update} />
+        <FiltersBar findings={report.findings} filters={filters} list={list} onChange={update} panel={panel} setPanel={setPanel} />
         {!list && (
           <FindingMap key={filterKey} findings={inView} inspecting={!!current} onInspect={openFinding}
-            onList={showRule} />
+            onList={showRule} panel={panel === "rules" || panel === "summary" ? panel : undefined} setPanel={setPanel} />
         )}
         <Results key={`${filterKey}:${list}`} findings={inView} total={report.summary.total}
           list={list} onInspect={openFinding} />
@@ -144,7 +147,7 @@ function ExpiryNote({ scanId }: { scanId: string }) {
   const time = at ? new Date(at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) : null;
   return (
     <small className="expiry">
-      This scan is deleted from the server {time ? `at ${time}` : "30 minutes after it was created"}, or when you reload or leave.
+      {import.meta.env.VITE_STATELESS ? "This scan expires" : "This scan is deleted from the server"} {time ? `at ${time}` : "30 minutes after it was created"}, or when you reload or leave.
     </small>
   );
 }
@@ -250,7 +253,8 @@ function ScanInsights({ scanId, findings }: { scanId: string; findings: Finding[
           <i style={{ width: `${findings.length ? (resolved / findings.length) * 100 : 0}%` }} />
         </div>
         <small className="tabular">
-          {resolved} of {findings.length} marked resolved (cleared when you reload or leave)
+          <strong className="audit-resolved-count">{resolved} of {findings.length}</strong>{" "}
+          marked resolved (cleared when you reload or leave)
         </small>
         <Link className="audit-board-link" to={`${scanBase(scanId)}/findings`}>
           Open the review board <ArrowRight aria-hidden="true" />

@@ -11,6 +11,7 @@ import { installLeaveCleanup } from "./lib/session";
 import { NewScan } from "./pages/Scan";
 import { ScanLayout } from "./pages/ScanLayout";
 import "./index.css";
+import "./styles/option-panels.css";
 
 // Report screens (and Recharts) load on demand, so the landing and scan pages stay small.
 const Overview = lazy(() => import("./pages/Overview").then((m) => ({ default: m.Overview })));

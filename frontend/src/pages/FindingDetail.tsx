@@ -183,7 +183,7 @@ export function FindingDetailPage() {
     );
   }
   return (
-    <section className="page arrive">
+    <section className="page arrive audit-overview">
       <FindingView finding={finding} />
     </section>
   );

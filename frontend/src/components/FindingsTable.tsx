@@ -1,22 +1,27 @@
 // Shared controls for the Overview map and list. Both use the same filtered order.
-import { ArrowUpRight, Bell, ChevronLeft, ChevronRight, CircleUserRound, Database, FileCode2, FileText,
-  Fingerprint, Globe, KeyRound, List, LockKeyhole, Network, ScrollText, Search, Server, ShieldCheck,
-  SlidersHorizontal, Timer, X, type LucideIcon } from "lucide-react";
-import { useReducedMotion } from "motion/react";
-import { useMemo, useRef, useState } from "react";
+import { ArrowUpRight, Bell, CircleUserRound, Database, FileCode2, FileText,
+  Fingerprint, Globe, KeyRound, LockKeyhole, Network, ScrollText, Search, Server, ShieldCheck,
+  Timer, X, type LucideIcon } from "lucide-react";
+import { RubberDock, type DockPanel } from "../pages/overview/RubberDock";
+import { ReviewSelect } from "./ReviewSelect";
+import { StackedTable } from "./StackedTable";
+import { useMemo } from "react";
 import { compareProvisions, countBy, describeLocation, EMPTY_FILTERS, isFiltered, provisionsOf, SEVERITY_LABEL, type Filters } from "../lib/findings";
 import { useReviews } from "../lib/reviews";
 import type { Finding } from "../types/contract";
 import { CONFIDENCES, SEVERITIES } from "../types/contract";
 import { ConfidenceMeter, SeverityBadge } from "./ui";
 
-export function FindingFilters({ findings, filters, list, onChange }: {
+export function FindingFilters({ board = false, findings, filters, list, onChange, panel, setPanel }: {
+  board?: boolean;
+  panel?: DockPanel;
+  setPanel: (panel?: DockPanel) => void;
   findings: Finding[];
   filters: Filters;
   list: boolean;
   onChange: (f: Filters, list?: boolean) => void;
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const expanded = panel === "filters";
   const categories = useMemo(() => countBy(findings, (f) => f.category), [findings]);
   const rules = useMemo(() => countBy(findings, (f) => f.rule_id).sort((a, b) => a[0].localeCompare(b[0])), [findings]);
   const provisions = useMemo(() => countBy(findings, provisionsOf).sort((a, b) => compareProvisions(a[0], b[0])), [findings]);
@@ -28,37 +33,32 @@ export function FindingFilters({ findings, filters, list, onChange }: {
 
   return (
     <div className="audit-filters">
-      <div className="audit-tools">
-        <div className="audit-severities" role="group" aria-label="Severity">
-          <button aria-pressed={!severities.length} onClick={() => set({ severities: [] })}>All <b>{scope.length}</b></button>
-          {SEVERITIES.map((s) => {
-            const on = severities.includes(s);
+      <RubberDock board={board} list={list} panel={panel} setPanel={setPanel}
+        changeView={asList => onChange(filters, asList)}
+        severity={severities[0]} filterCount={extra.length}>
+        <div id="audit-severity-options" className="audit-severities" role="group" aria-label="Severity" hidden={panel !== "severity"}>
+          {[null, ...SEVERITIES].map(s => {
+            const on = s ? severities.includes(s) : !severities.length;
             return (
-              <button key={s} aria-pressed={on} className={`sev-${s}`}
-                onClick={() => set({ severities: on ? [] : [s] })}>
-                <i />{SEVERITY_LABEL[s]} <b>{scope.filter(f => f.severity === s).length}</b>
+              <button key={s ?? "all"} aria-pressed={on} className={s ? `sev-${s}` : undefined}
+                onClick={() => {
+                  if (!s) set({ severities: [] });
+                  else if (board) set({ severities: on ? severities.filter(value => value !== s) : [...severities, s] });
+                  else if (!on) set({ severities: [s] });
+                }}>
+                {s && <i />}{s ? SEVERITY_LABEL[s] : "All"}
+                <b>{s ? scope.filter(f => f.severity === s).length : scope.length}</b>
               </button>
             );
           })}
         </div>
-        <div className="audit-modes">
-          <button aria-expanded={expanded} aria-controls="audit-filter-panel" onClick={() => setExpanded(!expanded)}>
-            <SlidersHorizontal /> Filters {extra.length > 0 && <b>{extra.length}</b>}
-          </button>
-          <div role="group" aria-label="Finding view">
-            <button aria-pressed={!list} onClick={() => onChange(filters, false)}><Network /> Map</button>
-            <button aria-pressed={list} onClick={() => onChange(filters, true)}><List /> List</button>
-          </div>
-        </div>
-      </div>
-      <div className="audit-fold" data-open={expanded} id="audit-filter-panel" inert={!expanded}>
-        <div>
+        <div id="audit-filter-panel" hidden={!expanded}>
           <div className="audit-fields">
             <label className="search">
               <Search size={16} aria-hidden="true" />
               <input type="search" aria-label="Search findings" placeholder="Search file, rule or text" value={query} onChange={(e) => set({ query: e.target.value })} />
             </label>
-            <select aria-label="Filter the overview by category" value={category} onChange={(e) => set({ category: e.target.value })}>
+            <select aria-label={board ? "Filter findings by category" : "Filter the overview by category"} value={category} onChange={(e) => set({ category: e.target.value })}>
               <option value="">All categories</option>
               {categories.map(([c, n]) => <option key={c} value={c}>{c} ({n})</option>)}
             </select>
@@ -76,7 +76,7 @@ export function FindingFilters({ findings, filters, list, onChange }: {
             </select>
           </div>
         </div>
-      </div>
+      </RubberDock>
       {isFiltered(filters) && (
         <div className="audit-applied">
           {!expanded && extra.map((value, i) => <span key={i}>{value}</span>)}
@@ -101,16 +101,14 @@ export function RuleIcon({ finding }: { finding: Finding }) {
 
 const PAGE = 12;
 
-export function FindingsTable({ findings, total, list, onInspect }: {
+export function FindingsTable({ editable = false, findings, total, list, onInspect }: {
   findings: Finding[];
+  editable?: boolean;
   total: number;
   list: boolean;
   onInspect: (finding: Finding) => void;
 }) {
   const { statusOf } = useReviews();
-  const reduced = useReducedMotion();
-  const [page, setPage] = useState(0);
-  const table = useRef<HTMLDivElement>(null);
   // Show one example per rule so repeated hits in a single file don't take all five cards.
   const featured: Finding[] = [];
   if (!list) {
@@ -120,12 +118,6 @@ export function FindingsTable({ findings, total, list, onInspect }: {
     }
   }
   const rows = findings.filter(f => !featured.includes(f));
-  const pages = Math.ceil(rows.length / PAGE);
-  const turn = (next: number) => {
-    setPage(next);
-    table.current?.scrollIntoView({ block: "start", behavior: reduced ? "instant" : "smooth" });
-  };
-
   return (
     <section className="findings-table audit-results">
       <div className="between">
@@ -147,40 +139,31 @@ export function FindingsTable({ findings, total, list, onInspect }: {
       )}
       {!findings.length && <p className="emptyrow">{total ? "No findings match these filters." : "The scan reported no findings for the rules it checks."}</p>}
       {rows.length > 0 && (
-        <div ref={table} className="audit-rows">
-          <div className="tablewrap">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Finding</th><th scope="col">Severity</th>
-                  <th scope="col" className="wide">Location</th><th scope="col" className="wide">Provision</th>
-                  <th scope="col" className="wide">Confidence</th><th scope="col" className="wide">Review</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.slice(page * PAGE, (page + 1) * PAGE).map(f => (
-                  <tr key={f.id} onClick={() => onInspect(f)}>
-                    <td>
-                      <button className="rowtitle" onClick={e => { e.stopPropagation(); onInspect(f); }}>{f.title}</button>
-                      <small className="mono">{f.rule_id}</small>
-                      <small className="narrowonly mono">{describeLocation(f)}</small>
-                    </td>
-                    <td><SeverityBadge severity={f.severity} /><span className="narrowonly"><ConfidenceMeter confidence={f.confidence} /></span></td>
-                    <td className="wide mono location">{describeLocation(f)}</td>
-                    <td className="wide"><span className="chips">{provisionsOf(f).map(p => <span key={p} className="chip law">{p}</span>)}</span></td>
-                    <td className="wide"><ConfidenceMeter confidence={f.confidence} /></td>
-                    <td className="wide review">{statusOf(f.id)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {pages > 1 && <div className="audit-pager tabular">
-            <button className="icon-btn" aria-label="Previous page" disabled={!page} onClick={() => turn(page - 1)}><ChevronLeft /></button>
-            {page + 1} / {pages}
-            <button className="icon-btn" aria-label="Next page" disabled={page + 1 >= pages} onClick={() => turn(page + 1)}><ChevronRight /></button>
-          </div>}
-        </div>
+        <StackedTable rows={rows} pageSize={PAGE} heading="Finding" jumpToPage columns={<>
+          <th scope="col">Severity</th>
+          <th scope="col" className="wide">Location</th><th scope="col" className="wide">Provision</th>
+          <th scope="col" className="wide">Confidence</th><th scope="col" className={editable ? undefined : "wide"}>Review</th>
+        </>}>
+          {(f, expand, count) => (
+            <tr key={f.id} onClick={expand ?? (() => onInspect(f))}>
+              <td>
+                <button className="rowtitle" aria-expanded={expand ? false : undefined}
+                  aria-label={expand ? `Show ${count} findings starting with ${f.title}` : undefined}>
+                  {f.title}
+                </button>
+                <small className="mono">{f.rule_id}</small>
+                <small className="narrowonly mono">{describeLocation(f)}</small>
+              </td>
+              <td><SeverityBadge severity={f.severity} /><span className="narrowonly"><ConfidenceMeter confidence={f.confidence} /></span></td>
+              <td className="wide mono location">{describeLocation(f)}</td>
+              <td className="wide"><span className="chips">{provisionsOf(f).map(p => <span key={p} className="chip law">{p}</span>)}</span></td>
+              <td className="wide"><ConfidenceMeter confidence={f.confidence} /></td>
+              <td className={editable ? "review" : "wide review"} onClick={editable ? event => event.stopPropagation() : undefined}>
+                {editable ? <ReviewSelect id={f.id} title={f.title} compact /> : statusOf(f.id)}
+              </td>
+            </tr>
+          )}
+        </StackedTable>
       )}
     </section>
   );

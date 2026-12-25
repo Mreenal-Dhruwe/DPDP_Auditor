@@ -79,7 +79,8 @@ class SpaFiles(StaticFiles):
 GONE = "this scan has expired or was deleted"
 
 
-def create_app(settings: Settings | None = None, frontend_dist: Path | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, frontend_dist: Path | None = None, *,
+               stateless: bool = False) -> FastAPI:
     settings = settings or get_settings()
     catalogue = load_rules(settings.rules_file)
     store = JobStore(settings.scan_ttl_minutes, settings.report_dir, settings.upload_dir)
@@ -87,6 +88,9 @@ def create_app(settings: Settings | None = None, frontend_dist: Path | None = No
 
     @contextlib.asynccontextmanager
     async def lifespan(_app: FastAPI):
+        if stateless:
+            yield
+            return
         async def sweeper() -> None:
             while True:
                 await asyncio.sleep(sweep_every)
@@ -140,6 +144,9 @@ def create_app(settings: Settings | None = None, frontend_dist: Path | None = No
 
     @app.post("/api/scan", status_code=202)
     async def start_scan(request: Request, background: BackgroundTasks) -> dict:
+        if stateless:
+            from backend.inline import scan_once
+            return await scan_once(request, settings, catalogue)
         settings.upload_dir.mkdir(parents=True, exist_ok=True)
         content_type = request.headers.get("content-type", "")
         if content_type.startswith("application/json"):
@@ -273,7 +280,7 @@ def create_app(settings: Settings | None = None, frontend_dist: Path | None = No
         return FileResponse(folder / file_name, media_type=media_type, filename=filename)
 
     dist = frontend_dist or PROJECT_ROOT / "frontend" / "dist"
-    if dist.is_dir():  # production: one server for the UI and the API
+    if not stateless and dist.is_dir():  # production: one server for the UI and the API
         app.mount("/", SpaFiles(directory=dist, html=True), name="frontend")
     return app
 

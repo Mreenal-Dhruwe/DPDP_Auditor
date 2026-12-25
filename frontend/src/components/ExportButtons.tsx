@@ -9,7 +9,7 @@ import { LoadingSpinner } from "./ui";
 const LABEL: Record<ExportFormat, string> = { html: "HTML", pdf: "PDF", sarif: "SARIF", json: "JSON" };
 const HINT: Record<ExportFormat, string> = {
   html: "Self-contained report to open in a browser or share",
-  pdf: "Printable report (the server needs WeasyPrint's Pango libraries; the Docker image has them)",
+  pdf: "Download a printable report",
   sarif: "SARIF 2.1.0 for GitHub code scanning and IDEs",
   json: "The master report.json",
 };

@@ -48,12 +48,23 @@ async function errorText(response: Response): Promise<string> {
 // --- starting a scan -------------------------------------------------------------------
 
 /** The tab keeps the delete token (in memory) so it can delete the scan when the page is left. */
-const registered = (started: ScanStarted) => {
+type InlineResult = { status: ScanStatus; report: Report; html: string; sarif: unknown; pdf: string };
+const results = new Map<string, InlineResult>();
+
+const registered = (started: ScanStarted & { inline?: InlineResult }) => {
   registerScan(started.scan_id, started.delete_token);
+  if (started.inline) {
+    const id = started.scan_id;
+    results.set(id, started.inline);
+    window.setTimeout(() => results.delete(id), Math.max(0, Date.parse(started.inline.status.expires_at) - Date.now()));
+  }
   return started;
 };
 
 export function startZipScan(file: File): Promise<ScanStarted> {
+  if (import.meta.env.VITE_STATELESS && file.size > 4 * 1024 * 1024) {
+    return Promise.reject(new ApiError(413, "Choose a ZIP up to 4 MB or use a public Git URL."));
+  }
   if (MOCK_MODE) return mockApi().then((m) => m.mockStart(file.name.replace(/\.zip$/i, ""), "zip"));
   const form = new FormData();
   form.append("file", file);
@@ -84,6 +95,9 @@ export function getScanStatus(scanId: string): Promise<ScanStatus> {
   } catch (e) {
     return Promise.reject(e);
   }
+  const result = results.get(scanId);
+  if (result) return Promise.resolve(result.status);
+  if (import.meta.env.VITE_STATELESS) return Promise.reject(new ApiError(410, "This scan expired."));
   return request<ScanStatus>(`/api/scan/${encodeURIComponent(scanId)}`);
 }
 
@@ -116,6 +130,9 @@ export function getReport(scanId: string): Promise<Report> {
   } catch (e) {
     return Promise.reject(e);
   }
+  const result = results.get(scanId);
+  if (result) return Promise.resolve(result.report);
+  if (import.meta.env.VITE_STATELESS) return Promise.reject(new ApiError(410, "This scan expired."));
   return request<Report>(`/api/scan/${encodeURIComponent(scanId)}/findings`);
 }
 
@@ -128,6 +145,18 @@ export function canExport(_scanId: string, format: ExportFormat): boolean {
  *  "PDF needs the Pango libraries" (501) can be shown instead of a broken download. */
 export async function downloadReport(scanId: string, format: ExportFormat, target: string): Promise<void> {
   const fallbackName = `dpdp-report-${target}.${format}`;
+  const result = results.get(scanId);
+  if (result) {
+    const exports = {
+      pdf: () => new Blob([Uint8Array.from(atob(result.pdf), c => c.charCodeAt(0))], { type: "application/pdf" }),
+      html: () => new Blob([result.html], { type: "text/html" }),
+      json: () => new Blob([JSON.stringify(result.report, null, 2)], { type: "application/json" }),
+      sarif: () => new Blob([JSON.stringify(result.sarif, null, 2)], { type: "application/sarif+json" }),
+    };
+    saveBlob(exports[format](), fallbackName);
+    return;
+  }
+  if (import.meta.env.VITE_STATELESS && !isSampleId(scanId)) throw new ApiError(410, "This scan expired.");
   if (MOCK_MODE) {
     if (format !== "json") throw new ApiError(0, "Run a real scan to export this format.");
     saveBlob(new Blob([JSON.stringify((await mockApi()).mockReport(), null, 2)], { type: "application/json" }), fallbackName);

@@ -34,7 +34,7 @@ export function installLeaveCleanup(): void {
   installed = true;
   window.addEventListener("pagehide", () => {
     for (const [scanId, { token }] of owned) {
-      if (token === "mock") continue; // the mock API has no server
+      if (!token || token === "mock") continue;
       // text/plain keeps it a "simple" request: no preflight, and the server parses the JSON itself
       navigator.sendBeacon(`/api/scans/${encodeURIComponent(scanId)}/delete`, new Blob([JSON.stringify({ token })], { type: "text/plain" }));
     }

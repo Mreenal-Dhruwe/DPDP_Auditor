@@ -1,9 +1,10 @@
-import { ArrowRight, ChevronDown, Crosshair, FileCode2, List, Minus, PanelRight, Plus, Scan, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Crosshair, FileCode2, List, Minus, Plus, Scan, X } from "lucide-react";
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type RefObject } from "react";
 import { RuleIcon } from "../../components/FindingsTable";
 import { describeLocation, provisionsOf, SEVERITY_LABEL } from "../../lib/findings";
 import { SEVERITIES, type Finding } from "../../types/contract";
 import { useScan } from "../ScanLayout";
+import { CountUp, Revealed } from "./AnalyticsMotion";
 import { LiquidGlassSheet } from "./LiquidGlassSheet";
 import { groupRules, layoutNetwork, type NetworkLayout, type Point, type RuleGroup } from "./network";
 import { useMapSpin } from "./useMapSpin";
@@ -12,7 +13,9 @@ import { useOverviewReducedMotion } from "./useOverviewReducedMotion";
 type PickFinding = (f: Finding) => void;
 const cameraHome = { x: 0, y: 0, zoom: 1 };
 
-export function FindingMap({ findings, inspecting, onInspect, onList }: {
+export function FindingMap({ findings, inspecting, onInspect, onList, panel, setPanel }: {
+  panel?: "rules" | "summary";
+  setPanel: (panel?: "rules" | "summary") => void;
   findings: Finding[];
   inspecting: boolean;
   onInspect: PickFinding;
@@ -23,12 +26,8 @@ export function FindingMap({ findings, inspecting, onInspect, onList }: {
   const [hover, setHover] = useState<Finding>();
   const [hoverRule, setHoverRule] = useState("");
   const [activeRule, setActiveRule] = useState("");
-  const [panel, setPanel] = useState<"rules" | "summary">();
-  const rulesTrigger = useRef<HTMLButtonElement>(null);
-  const summaryTrigger = useRef<HTMLButtonElement>(null);
-
   function closePanel() {
-    (panel === "rules" ? rulesTrigger : summaryTrigger).current?.focus({ preventScroll: true });
+    document.getElementById(`dock-${panel}`)?.focus({ preventScroll: true });
     setHoverRule("");
     setPanel(undefined);
   }
@@ -42,7 +41,7 @@ export function FindingMap({ findings, inspecting, onInspect, onList }: {
   const openRule = useCallback((rule: string) => {
     setActiveRule(rule);
     setPanel("rules");
-  }, []);
+  }, [setPanel]);
 
   return (
     <section className="audit-map" aria-label="Finding map" onKeyDown={event => {
@@ -50,23 +49,15 @@ export function FindingMap({ findings, inspecting, onInspect, onList }: {
     }}>
       {findings.length ? (
         <Network groups={groups} selected={selected} hover={hover} inspecting={inspecting} panelOpen={!!panel}
-          hoverRule={hoverRule || (panel === "rules" ? activeRule : "")}
+          hoverRule={panel === "rules" ? hoverRule : ""}
+          activeRule={panel === "rules" ? activeRule : ""}
           onHover={setHover} onPick={pick} onRule={openRule} />
       ) : <div className="audit-map-empty"><Scan />No findings in view</div>}
 
-      <div className="audit-map-actions">
-        <button ref={summaryTrigger} aria-expanded={panel === "summary"} aria-controls="audit-summary"
-          onClick={() => setPanel(panel === "summary" ? undefined : "summary")}>
-          <Scan size={16} /> Scan summary
-        </button>
-        <button ref={rulesTrigger} aria-expanded={panel === "rules"} aria-controls="audit-rules"
-          onClick={() => setPanel(panel === "rules" ? undefined : "rules")}>
-          <PanelRight size={16} /> Matched rules
-        </button>
-      </div>
-
       <div className="audit-overlay" id="audit-summary" data-open={panel === "summary"} inert={panel !== "summary"}>
-        <MapSummary findings={findings} onClose={closePanel} />
+        <Revealed.Provider value={panel === "summary"}>
+          <MapSummary findings={findings} onClose={closePanel} />
+        </Revealed.Provider>
       </div>
 
       <LiquidGlassSheet open={panel === "rules"} onClose={closePanel}>
@@ -139,7 +130,9 @@ const RuleList = memo(function RuleList({ groups, open, activeRule, selected, se
         const files = new Set(group.hits.map(hit => hit.file).filter(Boolean)).size;
         return (
           <div key={group.id} className="audit-rule" data-expanded={open}
-            onPointerEnter={event => light(event.currentTarget, group.id)} onFocus={event => light(event.currentTarget, group.id)}>
+            onPointerEnter={event => light(event.currentTarget, group.id)}
+            onPointerLeave={clear}
+            onFocus={event => { if (event.target.matches(":focus-visible")) light(event.currentTarget, group.id); }}>
             <button className="audit-rule-toggle" aria-expanded={open} onClick={() => setActiveRule(open ? "" : group.id)}>
               <span className="audit-glyph"><RuleIcon finding={finding} /></span>
               <span><small className="mono">{group.id}</small><strong>{finding.title}</strong></span>
@@ -150,7 +143,7 @@ const RuleList = memo(function RuleList({ groups, open, activeRule, selected, se
                 if (!open || event.propertyName !== "grid-template-rows") return;
                 reveal(true);
                 const row = event.currentTarget.parentElement;
-                if (row?.matches(":hover, :focus-within")) light(row, group.id);
+                if (row?.matches(":hover, :has(:focus-visible)")) light(row, group.id);
               }}>
               <div>
                 <div className="audit-rule-info">
@@ -181,7 +174,7 @@ function Dial({ value, total, label }: { value: number; total: number; label: st
       <path d="M17 68A37 37 0 1 1 75 68" pathLength={100} strokeDasharray={`${total ? value * 100 / total : 0} 100`} />
       <path d="M23 63A29 29 0 1 1 69 63" strokeDasharray="1 4" />
     </svg>
-    <b className="tabular">{value}<small>/{total}</small></b>
+    <b className="tabular"><CountUp value={value} delay={.24} summary /><small>/{total}</small></b>
     <span>{label}</span>
   </div>;
 }
@@ -193,7 +186,7 @@ function MapSummary({ findings, onClose }: { findings: Finding[]; onClose: () =>
     <div className="audit-summary">
       <div className="between"><h2>Scan summary</h2><button className="icon-btn" onClick={onClose} aria-label="Close scan summary"><X size={16} /></button></div>
       <div className="audit-count">
-        <strong className="tabular">{findings.length}</strong>
+        <strong className="tabular"><CountUp value={findings.length} summary /></strong>
         <span>{findings.length === 1 ? "Finding" : "Findings"} in view<small>of {report.summary.total} total</small></span>
       </div>
       <div className="audit-meter">
@@ -202,22 +195,23 @@ function MapSummary({ findings, onClose }: { findings: Finding[]; onClose: () =>
         ))}
       </div>
       <div className="between audit-critical">
-        <span>Critical in view</span><b>{findings.filter(f => f.severity === "critical").length}</b>
+        <span>Critical in view</span><b><CountUp value={findings.filter(f => f.severity === "critical").length} summary /></b>
       </div>
       <div className="audit-dials">
         <Dial value={findings.filter(f => f.confidence === "high").length} total={findings.length} label="High confidence" />
         <Dial value={checked} total={checked + (report.coverage?.rules_not_checked.length ?? 0)} label="Rules checked" />
       </div>
-      <div className="audit-read"><FileCode2 />{report.files_scanned.toLocaleString()} files read</div>
+      <div className="audit-read"><FileCode2 /><span><CountUp value={report.files_scanned} summary /> files read</span></div>
     </div>
   );
 }
 
-function Network({ groups, selected, hover, hoverRule, inspecting, panelOpen, onHover, onPick, onRule }: {
+function Network({ groups, selected, hover, hoverRule, activeRule, inspecting, panelOpen, onHover, onPick, onRule }: {
   groups: RuleGroup[];
   selected?: Finding;
   hover?: Finding;
   hoverRule: string;
+  activeRule: string;
   inspecting: boolean;
   panelOpen: boolean;
   onHover: (f?: Finding) => void;
@@ -225,14 +219,14 @@ function Network({ groups, selected, hover, hoverRule, inspecting, panelOpen, on
   onRule: (rule: string) => void;
 }) {
   const graph = useMemo(() => layoutNetwork(groups), [groups]);
-  const focus = hover?.rule_id || hoverRule || selected?.rule_id;
-  const dim = !!(hover || hoverRule);
+  const focus = hover?.rule_id || hoverRule || activeRule || selected?.rule_id;
+  const dim = !!(hover || hoverRule || activeRule);
   const [camera, setCamera] = useState(cameraHome);
   const [keyboard, setKeyboard] = useState(false);
   const gesture = useRef<MapGesture | null>(null);
   const reduced = useOverviewReducedMotion();
   const scene = useRef<HTMLDivElement>(null);
-  const spin = useMapSpin(graph, inspecting || panelOpen || !!hover || keyboard, reduced, camera.zoom > 1);
+  const spin = useMapSpin(graph, inspecting || !!hover || !!hoverRule || keyboard, reduced);
 
   // React wheel handlers are passive. Take over only inside the projected globe
   // and hand scrolling back to the page at either limit.
@@ -400,12 +394,10 @@ const MapNodes = memo(function MapNodes({ svg, graph, onHover, onPick, onRule }:
   onPick: PickFinding;
   onRule: (rule: string) => void;
 }) {
-  // Only real mouse motion over a target can arm a dwell. A rotating node
-  // passing underneath a parked cursor must never capture the globe.
-  const timer = useRef<number | undefined>(undefined);
+  // Pointer movement targets a dot immediately. Rotating underneath a parked
+  // cursor only triggers pointer enter, so it cannot interrupt a flick.
   const lit = useRef<SVGGElement | null>(null);
   const clear = useCallback(() => {
-    window.clearTimeout(timer.current);
     if (lit.current) {
       delete lit.current.dataset.dwell;
       lit.current = null;
@@ -416,23 +408,16 @@ const MapNodes = memo(function MapNodes({ svg, graph, onHover, onPick, onRule }:
   useLayoutEffect(() => {
     const root = svg.current!;
     root.addEventListener("wheel", clear);
-    return () => {
-      root.removeEventListener("wheel", clear);
-      window.clearTimeout(timer.current);
-    };
+    return () => root.removeEventListener("wheel", clear);
   }, [svg, clear]);
 
   function dwell(event: PointerEvent<SVGGElement>, finding: Finding) {
     const node = event.currentTarget;
     if (event.pointerType !== "mouse" || event.buttons || lit.current === node) return;
     clear();
-    const { clientX, clientY } = event;
-    timer.current = window.setTimeout(() => {
-      if (!node.contains(document.elementFromPoint(clientX, clientY))) return;
-      lit.current = node;
-      node.dataset.dwell = "true";
-      onHover(finding);
-    }, 180);
+    lit.current = node;
+    node.dataset.dwell = "true";
+    onHover(finding);
   }
 
   const activate = (finding: Finding, hub: boolean) => hub ? onRule(finding.rule_id) : onPick(finding);

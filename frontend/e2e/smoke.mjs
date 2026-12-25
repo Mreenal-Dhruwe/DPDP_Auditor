@@ -90,6 +90,7 @@ async function scanAndCheck(page, start, label, timeoutMs) {
     const first = report.findings[0];
     const sevLabel = first.severity[0].toUpperCase() + first.severity.slice(1);
     const otherSeverity = first.severity === "critical" ? "high" : "critical";
+    await page.getByRole("button", { name: "Severity", exact: true }).click();
     const toolbar = page.locator("[aria-label=Severity]");
     await toolbar.locator(`.sev-${otherSeverity}`).click();
     await toolbar.locator(`.sev-${otherSeverity}[aria-pressed=true]`).waitFor();
@@ -99,7 +100,7 @@ async function scanAndCheck(page, start, label, timeoutMs) {
     await page.waitForSelector(`[aria-label=Severity] button.sev-${first.severity}[aria-pressed=true]`);
     check(await toolbar.locator("[aria-pressed=true]").count() === 1, "severity selections replace each other");
     check(await page.locator(".audit-dot").count() === matches.length, "each matching finding has a map dot");
-    check(await page.locator(".audit-map-actions [aria-expanded=false]").count() === 2, "map controls start collapsed");
+    check(await page.locator("#dock-summary[aria-expanded=false], #dock-rules[aria-expanded=false]").count() === 2, "map controls start collapsed");
     const scene = await page.locator(".audit-scene").boundingBox();
     const x = scene.x + scene.width / 2, y = scene.y + scene.height / 2;
     await page.mouse.move(x, y);
@@ -145,8 +146,18 @@ async function scanAndCheck(page, start, label, timeoutMs) {
     await page.waitForSelector(".audit-inspector[open]", { state: "detached" });
     check(await page.isVisible(".audit-dot[aria-pressed=true]"), "closing details preserves the selected dot");
     await page.getByRole("button", { name: "List", exact: true }).click();
-    await page.locator("tbody .rowtitle").first().click();
-    await page.waitForSelector(".audit-detail");
+    await page.waitForURL(url => url.searchParams.get("view") === "list");
+    await page.locator(".audit-scene").waitFor({ state: "detached" });
+    const firstRow = page.locator("tbody .rowtitle").first();
+    await firstRow.waitFor();
+    if (await page.locator(".audit-stack-toggle").count()) {
+      check(await page.locator("tbody tr").count() === 1, "findings stack starts collapsed");
+      await firstRow.click();
+      check(await page.locator("tbody tr").count() > 1, "first row expands the findings stack");
+    }
+    await firstRow.click();
+    await page.waitForSelector(".audit-inspector[open] .audit-detail");
+    await page.waitForURL(url => url.searchParams.get("finding") === first.id);
     const detail = new URL(page.url());
     check(detail.pathname === `/scans/${scanId}` && detail.searchParams.get("finding") === first.id,
       `detail of ${first.rule_id} opened in Overview`);
@@ -154,10 +165,12 @@ async function scanAndCheck(page, start, label, timeoutMs) {
     check(await page.isVisible("text=Maximum penalty"), "law card shown");
     if (first.context) check((await page.locator("[aria-current=true]").count()) === 1, "flagged line highlighted");
 
+    const exportsPanel = page.locator(".audit-inspector[open] .exportgrid");
+    await exportsPanel.scrollIntoViewIfNeeded();
     for (const format of ["json", "html", "sarif"]) {
       const [download] = await Promise.all([
         page.waitForEvent("download", { timeout: 15000 }),
-        page.click(`[aria-label='Export the report'] button:has-text('${format.toUpperCase()}')`),
+        exportsPanel.getByRole("button", { name: format.toUpperCase(), exact: true }).click(),
       ]);
       check(download.suggestedFilename().endsWith(`.${format}`), `export ${format} -> ${download.suggestedFilename()}`);
     }

@@ -4,20 +4,24 @@
 // Opening a card shows the finding in a right-hand evidence drawer over the board; a direct
 // link to /findings/:id renders the full page instead.
 
-import { Circle, CircleCheck, CircleDashed, CircleDot, Columns3, FileCode2, GripVertical, List, Search, X } from "lucide-react";
+import { Circle, CircleCheck, CircleDashed, CircleDot, FileCode2, GripVertical, X } from "lucide-react";
 import { motion } from "motion/react";
-import { useEffect, useRef, useState, type DragEvent } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import { ReviewSelect, useMoveWithUndo } from "../components/ReviewSelect";
 import { ConfidenceMeter, Heading, SeverityBadge } from "../components/ui";
-import { applyFilters, describeLocation, isFiltered, readFilters, SEVERITY_LABEL, writeFilters, type Filters } from "../lib/findings";
+import { applyFilters, describeLocation, readFilters, writeFilters, type Filters } from "../lib/findings";
 import { STATUSES, useReviews, type ReviewStatus } from "../lib/reviews";
 import type { Finding } from "../types/contract";
-import { CONFIDENCES, SEVERITIES } from "../types/contract";
+import { FindingFilters, FindingsTable } from "../components/FindingsTable";
+import type { DockPanel } from "./overview/RubberDock";
 import { FindingDetailPage, FindingView } from "./FindingDetail";
+import { ToastProvider } from "../lib/toast";
 import { scanBase } from "../lib/paths";
 import { isSample } from "../lib/scope";
 import { useScan } from "./ScanLayout";
+import "./overview/overview.css";
+import "./findings.css";
 
 const COLUMN_ICON = { Open: Circle, Triaged: CircleDashed, "In progress": CircleDot, Resolved: CircleCheck } as const;
 const COLUMN_HINT: Record<ReviewStatus, string> = {
@@ -43,20 +47,27 @@ export function FindingsRoute() {
 
 function Workspace() {
   const { scanId, report } = useScan();
-  const { statusOf, counts } = useReviews();
+  const { counts } = useReviews();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [panel, setPanel] = useState<DockPanel>();
   const [params, setParams] = useSearchParams();
-  const filters = readFilters(params);
-  const view = params.get("view") === "list" ? "list" : "board";
-  const update = (next: Filters, nextView = view) => {
+  const filters = useMemo(() => readFilters(params), [params]);
+  const list = params.get("view") === "list";
+  const update = (next: Filters, asList = list) => {
     const p = writeFilters(next);
-    if (nextView === "list") p.set("view", "list");
+    if (asList) p.set("view", "list");
     setParams(p, { replace: true });
   };
-  const shown = applyFilters(report.findings, filters);
+  const shown = useMemo(() => applyFilters(report.findings, filters), [report, filters]);
+  const inspect = (finding: Finding) => navigate({
+    pathname: `${scanBase(scanId)}/findings/${finding.id}`,
+    search: location.search,
+  }, { state: { board: location } });
   const resolved = counts.Resolved;
 
   return (
-    <section className="page arrive workspacepage">
+    <section className="page audit-overview workspacepage">
       <Heading
         eyebrow={isSample(scanId) ? "Saved sample · Review workspace" : "Review workspace"}
         title="Findings"
@@ -66,75 +77,54 @@ function Workspace() {
             the scanner's severity, confidence and legal mapping never change.
           </>
         }
-      >
-        <div className="tabs" role="group" aria-label="View">
-          <button type="button" aria-pressed={view === "board"} onClick={() => update(filters, "board")}>
-            <Columns3 aria-hidden="true" /> Board
-          </button>
-          <button type="button" aria-pressed={view === "list"} onClick={() => update(filters, "list")}>
-            <List aria-hidden="true" /> List
-          </button>
-        </div>
-      </Heading>
-
-      <div className="toolbar boardtools">
-        <label className="search">
-          <Search size={16} aria-hidden="true" />
-          <input type="search" aria-label="Search findings" placeholder="Search titles, rules, paths, provisions" value={filters.query} onChange={(e) => update({ ...filters, query: e.target.value })} />
-        </label>
-        <div className="sevchips" role="group" aria-label="Severity">
-          {SEVERITIES.map((s) => {
-            const on = filters.severities.includes(s);
-            return (
-              <button
-                key={s}
-                type="button"
-                aria-pressed={on}
-                className={`sev-${s}`}
-                onClick={() => update({ ...filters, severities: on ? filters.severities.filter((x) => x !== s) : [...filters.severities, s] })}
-              >
-                <i aria-hidden="true" />
-                {SEVERITY_LABEL[s]}
-              </button>
-            );
-          })}
-        </div>
-        <select aria-label="Confidence" value={filters.confidence} onChange={(e) => update({ ...filters, confidence: e.target.value as Filters["confidence"] })}>
-          <option value="">Any confidence</option>
-          {CONFIDENCES.map((c) => (
-            <option key={c} value={c}>{`${c} confidence`}</option>
-          ))}
-        </select>
-        <span className="tablemeta inline tabular" aria-live="polite">
-          {shown.length} of {report.findings.length}
-          {isFiltered(filters) && (
-            <button type="button" className="textlink" onClick={() => update({ ...filters, severities: [], confidence: "", query: "" })}>
-              Clear
-            </button>
-          )}
-        </span>
+      />
+      <div className="audit-explorer">
+        <FindingFilters board findings={report.findings} filters={filters} list={list}
+          panel={panel} setPanel={setPanel} onChange={update} />
+        {!list ? (
+          <section className="audit-results">
+            <div className="between">
+              <h2 className="type-pixel">Review board</h2>
+              <span aria-live="polite">Showing {shown.length} of {report.findings.length} findings</span>
+            </div>
+            <Board findings={shown} />
+          </section>
+        ) : (
+          <FindingsTable key={writeFilters(filters).toString()} findings={shown} total={report.findings.length}
+            list editable onInspect={inspect} />
+        )}
       </div>
-
-      {view === "board" ? <Board findings={shown} /> : <ListView findings={shown} statusOf={statusOf} scanId={scanId} />}
     </section>
   );
 }
 
-function Board({ findings }: { findings: Finding[] }) {
+const CARD_BATCH = 16;
+
+const Board = memo(function Board({ findings }: { findings: Finding[] }) {
   const { statusOf } = useReviews();
   const moveWithUndo = useMoveWithUndo();
-  const location = useLocation();
+  // Spread large initial mounts over frames so the dock can finish its spring.
+  const [limit, setLimit] = useState(CARD_BATCH);
+  useEffect(() => {
+    if (limit >= findings.length) return;
+    const frame = requestAnimationFrame(() => setLimit(limit + CARD_BATCH));
+    return () => cancelAnimationFrame(frame);
+  }, [limit, findings.length]);
   const [dragging, setDragging] = useState<Finding | null>(null);
   const [over, setOver] = useState<ReviewStatus | null>(null);
   // set synchronously at dragstart: the first dragover can arrive before React re-renders
   const dragRef = useRef<Finding | null>(null);
 
+  const onDrag = useCallback((card: Finding | null) => {
+    dragRef.current = card;
+    setDragging(card);
+    setOver(null);
+  }, []);
+
   const drop = (status: ReviewStatus) => {
     const card = dragRef.current;
     if (card && statusOf(card.id) !== status) moveWithUndo(card.id, card.title, status);
-    dragRef.current = null;
-    setDragging(null);
-    setOver(null);
+    onDrag(null);
   };
 
   return (
@@ -176,45 +166,10 @@ function Board({ findings }: { findings: Finding[] }) {
             </h2>
             <p className="colhint">{COLUMN_HINT[status]}</p>
             <div className="stack">
-                {cards.map((f) => (
-                  <motion.article
-                    layout
-                    layoutId={`card-${f.id}`}
-                    key={f.id}
-                    // the shared layoutId glides the card from its old column to the new one
-                    transition={{ type: "spring", stiffness: 520, damping: 40 }}
-                    className={`finding-card sev-${f.severity}${dragging?.id === f.id ? " dragging" : ""}`}
-                    draggable
-                    onDragStartCapture={(e: DragEvent) => {
-                      e.dataTransfer.setData("text/plain", f.id);
-                      e.dataTransfer.effectAllowed = "move";
-                      dragRef.current = f;
-                      setDragging(f);
-                    }}
-                    onDragEndCapture={() => {
-                      dragRef.current = null;
-                      setDragging(null);
-                      setOver(null);
-                    }}
-                  >
-                    <div className="cardtop">
-                      <SeverityBadge severity={f.severity} />
-                      <span className="mono">{f.rule_id}</span>
-                      <GripVertical className="grip" aria-hidden="true" />
-                    </div>
-                    <Link className="cardtitle" draggable={false} state={{ board: location }} to={{ pathname: `${location.pathname.replace(/\/findings.*$/, "")}/findings/${f.id}`, search: location.search }}>
-                      {f.title}
-                    </Link>
-                    <small className="cardloc mono">
-                      <FileCode2 aria-hidden="true" />
-                      {describeLocation(f)}
-                    </small>
-                    <div className="cardbottom">
-                      <ConfidenceMeter confidence={f.confidence} />
-                      <ReviewSelect id={f.id} title={f.title} compact />
-                    </div>
-                  </motion.article>
-                ))}
+              {cards.slice(0, limit).map(f => (
+                <BoardCard key={f.id} finding={f} dragging={dragging?.id === f.id}
+                  columnSize={cards.length} onDrag={onDrag} />
+              ))}
               {target && (
                 <div className="insert" aria-hidden="true">
                   Move to {status}
@@ -227,49 +182,50 @@ function Board({ findings }: { findings: Finding[] }) {
       })}
     </div>
   );
-}
+});
 
-function ListView({ findings, statusOf, scanId }: { findings: Finding[]; statusOf: (id: string) => ReviewStatus; scanId: string }) {
+const BoardCard = memo(function BoardCard({ finding: f, dragging, columnSize, onDrag }: {
+  finding: Finding;
+  dragging: boolean;
+  columnSize: number;
+  onDrag: (finding: Finding | null) => void;
+}) {
   const location = useLocation();
-  if (!findings.length) return <p className="emptyrow">No findings match these filters.</p>;
   return (
-    <div className="tablewrap findings-table">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Finding</th>
-            <th scope="col">Severity</th>
-            <th scope="col" className="wide">
-              Confidence
-            </th>
-            <th scope="col">Review status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {findings.map((f) => (
-            <tr key={f.id} data-status={statusOf(f.id)}>
-              <td>
-                <Link className="rowtitle" state={{ board: location }} to={{ pathname: `${scanBase(scanId)}/findings/${f.id}`, search: location.search }}>
-                  {f.title}
-                </Link>
-                <small className="mono">{describeLocation(f)}</small>
-              </td>
-              <td>
-                <SeverityBadge severity={f.severity} />
-              </td>
-              <td className="wide">
-                <ConfidenceMeter confidence={f.confidence} />
-              </td>
-              <td>
-                <ReviewSelect id={f.id} title={f.title} compact />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <motion.article
+      layout="position"
+      layoutDependency={columnSize}
+      layoutId={`card-${f.id}`}
+      // the shared layoutId glides the card from its old column to the new one
+      transition={{ type: "spring", stiffness: 520, damping: 40 }}
+      className={`finding-card sev-${f.severity}${dragging ? " dragging" : ""}`}
+      draggable
+      onDragStartCapture={(e: DragEvent) => {
+        e.dataTransfer.setData("text/plain", f.id);
+        e.dataTransfer.effectAllowed = "move";
+        onDrag(f);
+      }}
+      onDragEndCapture={() => onDrag(null)}
+    >
+      <div className="cardtop">
+        <SeverityBadge severity={f.severity} />
+        <span className="mono">{f.rule_id}</span>
+        <GripVertical className="grip" aria-hidden="true" />
+      </div>
+      <Link className="cardtitle" draggable={false} state={{ board: location }} to={{ pathname: `${location.pathname.replace(/\/findings.*$/, "")}/findings/${f.id}`, search: location.search }}>
+        {f.title}
+      </Link>
+      <small className="cardloc mono">
+        <FileCode2 aria-hidden="true" />
+        {describeLocation(f)}
+      </small>
+      <div className="cardbottom">
+        <ConfidenceMeter confidence={f.confidence} />
+        <ReviewSelect id={f.id} title={f.title} compact />
+      </div>
+    </motion.article>
   );
-}
+});
 
 /** Right-hand evidence drawer (native modal dialog): Escape, the close button, a click on
  *  the backdrop or browser Back return to the board, which keeps its filters. */
@@ -293,7 +249,7 @@ function EvidenceDrawer({ findingId }: { findingId: string }) {
   return (
     <dialog
       ref={ref}
-      className="drawer"
+      className="drawer audit-overview"
       aria-label={finding ? `Finding: ${finding.title}` : "Finding"}
       onCancel={(e) => {
         e.preventDefault();
@@ -309,9 +265,11 @@ function EvidenceDrawer({ findingId }: { findingId: string }) {
           <X aria-hidden="true" />
         </button>
       </div>
-      <div className="drawerbody">
-        {finding ? <FindingView finding={finding} inDrawer /> : <p className="emptyrow">This report has no finding with id {findingId}.</p>}
-      </div>
+      <ToastProvider>
+        <div className="drawerbody">
+          {finding ? <FindingView finding={finding} inDrawer /> : <p className="emptyrow">This report has no finding with id {findingId}.</p>}
+        </div>
+      </ToastProvider>
     </dialog>
   );
 }

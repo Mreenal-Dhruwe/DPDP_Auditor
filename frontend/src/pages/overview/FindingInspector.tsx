@@ -43,12 +43,38 @@ export function FindingInspector({ findings, index, onChange, onClose }: {
   const [deck] = useState(shuffleScenes);
   const backgrounds = useMemo(() => new Map(report.findings.map((item, i) =>
     [item.id, deck[i % deck.length]])), [deck, report]);
+  // Prepare each photo once, outside the interaction path. Reuse the softened
+  // bitmap while paging, leaving the export thumbnail at full sharpness.
+  const [previews, setPreviews] = useState<Record<string, string>>({});
   useEffect(() => {
-    for (const scene of deck) {
-      const image = new Image();
-      image.src = scene.image;
-      void image.decode().catch(() => { /* the dialog has a solid fallback */ });
+    let disposed = false;
+    const urls: string[] = [];
+    async function prepare() {
+      for (const { image } of deck) {
+        const source = new Image();
+        source.src = image;
+        try { await source.decode(); } catch { continue; }
+        if (disposed) return;
+        const canvas = document.createElement("canvas");
+        canvas.width = 480;
+        canvas.height = Math.round(source.height * canvas.width / source.width);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.filter = "blur(1px) brightness(.82)";
+        ctx.drawImage(source, -3, -3, canvas.width + 6, canvas.height + 6);
+        canvas.toBlob(blob => {
+          if (disposed || !blob) return;
+          const url = URL.createObjectURL(blob);
+          urls.push(url);
+          setPreviews(prev => ({ ...prev, [image]: url }));
+        }, "image/jpeg", .88);
+      }
     }
+    void prepare();
+    return () => {
+      disposed = true;
+      urls.forEach(url => URL.revokeObjectURL(url));
+    };
   }, [deck]);
   const dialog = useRef<HTMLDialogElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
@@ -87,6 +113,7 @@ export function FindingInspector({ findings, index, onChange, onClose }: {
       onClick={event => { if (event.target === event.currentTarget) dismiss(); }}>
       <ToastProvider>
         <div className="audit-dialog-frame" style={scene ? {
+          "--scene-preview": `url("${previews[scene.image] ?? scene.image}")`,
           "--scene-image": `url("${scene.image}")`, "--scene-tint": scene.tint,
         } as CSSProperties : undefined}>
           <header className="between audit-detail-tools">
@@ -101,39 +128,43 @@ export function FindingInspector({ findings, index, onChange, onClose }: {
             {f && <div>
               <article className="audit-detail" aria-labelledby="audit-detail-title">
                 <div className="audit-properties">
-                  <div>
-                    <Link className="mono" to={`/rules?q=${f.rule_id}#${f.rule_id}`}>{f.rule_id}<ArrowUpRight size={15} /></Link>
-                    <span>{f.category}</span>
-                  </div>
-                  <h2 id="audit-detail-title" aria-live="polite">{f.title}</h2>
-                  <p className="mono"><FileCode2 size={16} /> {describeLocation(f)}</p>
-                  <dl>
-                    <div><dt>Severity</dt><dd><SeverityBadge severity={f.severity} /></dd></div>
-                    <div><dt>Confidence</dt><dd><ConfidenceMeter confidence={f.confidence} /></dd></div>
-                    <div><dt>Review status</dt><dd><ReviewSelect id={f.id} title={f.title} compact /></dd></div>
-                  </dl>
-                  <small>Review status clears when you reload or leave.</small>
-                  <p>{f.severity_reason}</p>
-                  {f.pii.length > 0 && <div className="chips">{f.pii.map(p => <span key={p}>{piiLabel(p)}</span>)}</div>}
-                </div>
-                <div className="audit-scenic">
-                  <section className="audit-evidence">
-                    <div className="between">
-                      <h2 className="type-pixel"><CodeXml /> Evidence</h2><span className="chip">{f.scope} scope</span>
+                  <div className="audit-identity">
+                    <div>
+                      <Link className="mono" to={`/rules?q=${f.rule_id}#${f.rule_id}`}>{f.rule_id}<ArrowUpRight size={15} /></Link>
+                      <span>{f.category}</span>
                     </div>
-                    <CodeViewer key={f.id} finding={f} />
-                    {f.context && f.line !== null && <>
-                      <h3>What the detector saw</h3><p className="evidence mono">{f.evidence}</p>
-                    </>}
-                    <small className="note">Secrets and personal data are masked in the saved evidence.</small>
-                    <h3><CircleCheck size={16} /> Recommended fix</h3>
-                    <p>{f.fix}</p>
-                  </section>
+                    <h2 id="audit-detail-title" aria-live="polite">{f.title}</h2>
+                    <p className="mono"><FileCode2 size={16} /> {describeLocation(f)}</p>
+                  </div>
+                  <div className="audit-stats">
+                    <dl>
+                      <div><dt>Severity</dt><dd><SeverityBadge severity={f.severity} /></dd></div>
+                      <div><dt>Confidence</dt><dd><ConfidenceMeter confidence={f.confidence} /></dd></div>
+                      <div><dt>Review status</dt><dd><ReviewSelect id={f.id} title={f.title} compact /></dd></div>
+                    </dl>
+                    <small>Review status clears when you reload or leave.</small>
+                  </div>
+                  <div className="audit-reason">
+                    <p>{f.severity_reason}</p>
+                    {f.pii.length > 0 && <div className="chips">{f.pii.map(p => <span key={p}>{piiLabel(p)}</span>)}</div>}
+                  </div>
                 </div>
+                <section className="audit-evidence">
+                  <div className="between">
+                    <h2 className="type-pixel"><CodeXml /> Evidence</h2><span className="chip">{f.scope} scope</span>
+                  </div>
+                  <CodeViewer key={f.id} finding={f} />
+                  {f.context && f.line !== null && <>
+                    <h3>What the detector saw</h3><p className="evidence mono">{f.evidence}</p>
+                  </>}
+                  <small className="note">Secrets and personal data are masked in the saved evidence.</small>
+                  <h3><CircleCheck size={16} /> Recommended fix</h3>
+                  <p>{f.fix}</p>
+                </section>
               </article>
               <div className="audit-detail-extra">
                 <LawCard law={f.law} penalty={f.penalty} disclaimer={report.disclaimer} />
-                <section className="panel">
+                <section className="panel audit-downloads">
                   <h2 className="type-pixel"><Download aria-hidden="true" /> Export the report</h2>
                   <p className="note">Includes all {report.summary.total} findings in this report.</p>
                   <ExportButtons scanId={scanId} target={report.target} />

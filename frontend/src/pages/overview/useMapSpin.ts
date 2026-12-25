@@ -11,7 +11,7 @@ function blend(v: Axis, target: Axis, weight: number) {
   v.z += (target.z - v.z) * weight;
 }
 
-export function useMapSpin(graph: NetworkLayout, paused: boolean, reduced: boolean, zoomed: boolean) {
+export function useMapSpin(graph: NetworkLayout, paused: boolean, reduced: boolean) {
   const svg = useRef<SVGSVGElement>(null);
   const motion = useRef({
     pose: new DOMMatrix(), speed: still(), drift: still(), turnAt: 0, idleAfter: 0,
@@ -44,17 +44,17 @@ export function useMapSpin(graph: NetworkLayout, paused: boolean, reduced: boole
     state.dragging = false;
     const now = performance.now();
     const speed = length(state.speed);
-    state.speed = coast ? scaled(state.speed, 230 / Math.max(230, speed)) : still();
     state.flickUntil = 0;
     if (coast && speed > 0) {
-      // A decisive swipe sets the new axis until the next random turn.
-      const direction = scaled(state.speed, 1 / length(state.speed));
+      // Amplify short flicks on release without changing drag tracking or peak speed.
+      const direction = scaled(state.speed, 1 / speed);
       state.drift = scaled(direction, 11);
-      state.speed = scaled(direction, Math.max(38, length(state.speed)));
+      state.speed = scaled(direction, Math.min(230, Math.max(50, speed * 1.25)));
       state.turnAt = now + 12000;
       state.flickUntil = now + 1000;
       state.idleAfter = now;
     } else {
+      state.speed = still();
       state.idleAfter = now + 1800;
     }
   }
@@ -103,7 +103,7 @@ export function useMapSpin(graph: NetworkLayout, paused: boolean, reduced: boole
         state.turnAt = time + 12000;
       }
       if (!state.dragging) {
-        const coasting = time < state.idleAfter || (zoomed && !state.flickUntil);
+        const coasting = time < state.idleAfter;
         blend(state.speed, coasting ? still() : state.drift, 1 - Math.exp(-elapsed * (coasting ? 2.7 : time < state.flickUntil ? 2.3 : 1.8)));
         rotate(state.speed, elapsed);
       }
@@ -126,7 +126,7 @@ export function useMapSpin(graph: NetworkLayout, paused: boolean, reduced: boole
       document.removeEventListener("visibilitychange", visibility);
       cancelAnimationFrame(frame);
     };
-  }, [paused, reduced, graph, zoomed]);
+  }, [paused, reduced, graph]);
 
   return { svg, drag, startDrag, release, reset, holdForPointer };
 }

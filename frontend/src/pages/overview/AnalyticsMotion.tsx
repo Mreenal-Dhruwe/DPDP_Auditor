@@ -1,38 +1,61 @@
-import { animate, useInView } from "motion/react";
-import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
+import { animate } from "motion/react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useOverviewReducedMotion } from "./useOverviewReducedMotion";
 
-const Revealed = createContext(false);
+export const Revealed = createContext(false);
 
 export function AnalyticsCard({ className, children }: { className: string; children: ReactNode }) {
   const card = useRef<HTMLElement>(null);
-  const visible = useInView(card, { once: true, amount: .23 });
+  const [visible, setVisible] = useState(false);
   const reduced = useOverviewReducedMotion();
+  useEffect(() => {
+    const element = card.current;
+    if (!element || reduced) return;
+    // Re-arm only below the viewport. Leaving through the top keeps the
+    // finished chart intact when the reader scrolls back up. Extend the
+    // observer above the page to also catch instant jumps back to the top.
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const bottom = entry.rootBounds?.bottom ?? window.innerHeight;
+        if (entry.boundingClientRect.top >= bottom) setVisible(false);
+        else if (entry.intersectionRatio >= .15) setVisible(true);
+      }
+    }, { rootMargin: `${document.documentElement.scrollHeight}px 0px 0px`, threshold: [0, .15] });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [reduced]);
+  const revealed = visible || !!reduced;
   return (
-    <section className={className} ref={card} data-revealed={visible || !!reduced}>
-      <Revealed.Provider value={visible}>{children}</Revealed.Provider>
+    <section className={className} ref={card} data-revealed={revealed}>
+      <Revealed.Provider value={revealed}>{children}</Revealed.Provider>
     </section>
   );
 }
 
-export function CountUp({ value, delay = .12 }: { value: number; delay?: number }) {
+export function CountUp({ value, delay = .12, summary = false }: { value: number; delay?: number; summary?: boolean }) {
   const text = useRef<HTMLSpanElement>(null);
   const current = useRef(0);
   const visible = useContext(Revealed);
   const reduced = useOverviewReducedMotion();
   useEffect(() => {
     const element = text.current;
-    if (!element || !visible) return;
+    if (!element) return;
+    if (!visible) {
+      current.current = 0;
+      if (!summary) element.textContent = "0";
+      return;
+    }
     if (reduced || current.current === value) {
       current.current = value;
       element.textContent = value.toLocaleString();
       return;
     }
     let shown = Math.round(current.current);
+    element.textContent = shown.toLocaleString();
     const controls = animate(current.current, value, {
-      duration: .85,
+      duration: summary ? 1.65 : 1.2,
       delay,
-      ease: [.22, 1, .36, 1],
+      ease: summary ? [.33, 0, .25, 1] : [.22, 1, .36, 1],
       onUpdate(progress) {
         current.current = progress;
         const next = Math.round(progress);
@@ -42,7 +65,7 @@ export function CountUp({ value, delay = .12 }: { value: number; delay?: number 
       },
     });
     return () => controls.stop();
-  }, [delay, value, visible, reduced]);
+  }, [delay, summary, value, visible, reduced]);
 
   return <>
     <span className="sr-only">{value.toLocaleString()}</span>

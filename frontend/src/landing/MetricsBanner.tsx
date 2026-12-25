@@ -38,11 +38,10 @@ export default function MetricsBanner({ still }: { still: boolean }) {
     let previousTime = 0;
 
     function scrollProgress() {
-      const viewport = window.innerHeight;
-      const start = card.offsetTop - viewport * .88;
-      const maxScroll = document.documentElement.scrollHeight - viewport;
-      const end = Math.min(card.offsetTop - viewport * .43, maxScroll);
-      return end <= start ? 1 : clamp((window.scrollY - start) / (end - start));
+      const top = card.offsetTop - window.scrollY;
+      const start = window.innerHeight * .88;
+      const end = window.innerHeight * .43;
+      return clamp((start - top) / (start - end));
     }
 
     function paint(progress: number) {

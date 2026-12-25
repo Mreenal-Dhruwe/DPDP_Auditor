@@ -24,7 +24,7 @@
   display: flex;
   align-items: center;
   min-height: var(--workspace-header-height);
-  padding: max(8px, env(safe-area-inset-top)) var(--dock-gutter) 4px 12px;
+  padding: var(--dock-top) var(--dock-gutter) 4px 12px;
 }
 
 .dock-capsule {
