@@ -22,6 +22,15 @@ review of the Juice Shop findings ([`samples/README.md`](samples/README.md)).
 
 ## Quick start
 
+**No external API key, database or paid service is required.** The scanner runs locally
+using the bundled rules. Public repository scans need network access to the Git host.
+You can also upload a ZIP or browse the 20 included reports at `/samples`.
+
+```sh
+git clone https://github.com/mukherjeerudrashis-create/DPDP_Auditor.git
+cd DPDP_Auditor
+```
+
 ### With Docker (one container: web app + API)
 ```
 docker build -t dpdp-auditor .
@@ -31,24 +40,34 @@ Open http://localhost:8000. The image includes the libraries for PDF export. Set
 environment variables (see [`.env.example`](.env.example)), e.g. `-e MAX_UPLOAD_MB=100`.
 
 ### On your machine
-Needs Python 3.13, Git, and Node.js 22.22+ for the web app.
-```
-python -m venv .venv
-.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env              # optional: defaults work
+Use Python 3.12, Node.js 22.22 or newer, and Git. Run these commands from the repository root.
+The defaults work without a `.env` file. For optional settings, see [`.env.example`](.env.example).
 
-python -m scanner.cli target_app --out report/    # scan a folder from the command line
+```sh
+python -m venv .venv
+# Activate with .venv\Scripts\Activate.ps1 in PowerShell or source .venv/bin/activate on macOS/Linux
+python -m pip install -r requirements.txt
+npm ci --prefix frontend --include=dev
+npm --prefix frontend run build
+python -m uvicorn backend.main:app --port 8000
 ```
-Web app (two terminals):
-```
-uvicorn backend.main:app --reload --port 8000
-cd frontend && npm install && npm run dev        # http://localhost:5173
-```
-Or build the frontend once (`cd frontend && npm run build`) and uvicorn serves everything on
-http://localhost:8000. `npm run dev:mock` runs the UI with a simulated API, no backend
-needed (development only: its mock report is not part of a production build). PDF export needs WeasyPrint's Pango libraries; without them (usual on Windows) the
-API answers 501 and the HTML report is the printable version.
+
+Open http://localhost:8000 and check http://localhost:8000/api/health.
+For frontend development, keep the API running and run `npm --prefix frontend run dev`
+in a second terminal. Open http://localhost:5173. Run `python -m pytest -q` to test the backend.
+PDF export uses ReportLab when WeasyPrint or its native libraries are unavailable.
+
+### Deploy your own copy on Vercel
+
+1. Fork this repository and import your fork into your own Vercel account.
+2. Choose the **Other** framework preset. Keep the repository root as the project root.
+   Leave build and output overrides disabled so Vercel uses [vercel.json](vercel.json).
+3. Deploy and check `/api/health`, `/samples` and a small ZIP upload on `/scan`.
+   No account tokens or project-specific environment variables belong in the repository.
+
+The build sets `VITE_STATELESS=1` and serves `frontend/dist`. The Python entry point
+`api/index.py` starts FastAPI in stateless mode. The web form limits ZIP uploads to 4 MB.
+The bundled samples are public. Keep private reports out of `samples/`.
 
 ---
 
@@ -62,8 +81,7 @@ python -m scanner.cli <folder> --out report/ --formats json  # choose formats
 It prints each finding with its location and masked evidence, then writes the reports.
 
 ### Web app
-The landing page (`/`) introduces the tool; "Start a scan" opens the workspace. A charcoal
-rail on the left links the screens of the current scan:
+The landing page (`/`) introduces the tool; "Start a scan" opens the workspace. The workspace includes these views.
 
 1. **New scan** (`/scan`) - drop a `.zip` of the project, or paste a public Git URL
    (GitHub, GitLab, Bitbucket; "Use OWASP Juice Shop" fills one in). The progress view
@@ -82,23 +100,22 @@ rail on the left links the screens of the current scan:
    verify by hand, and downloads (HTML, PDF, SARIF, JSON).
 5. **Rule catalogue** (`/rules`) - the 28 rules with their legal references.
 
-**A fresh session shows only the landing page: no report is loaded or bundled by default.**
-The **saved samples** (target_app, target_app_js, Juice Shop) are reports made earlier from
-the command line, served from `samples/` by `/api/samples`, and shown only under an explicit
-`/samples/<name>` route, linked from the landing page ("View saved samples"), the nav and the
-scan screen. Every screen of a sample carries a "Saved sample, not your scan" banner; samples
-never expire and are never opened as a scan (`/scans/sample-...` is "not found"). Until a scan
-or a sample is open, the rail's Overview, Findings and Report items are disabled.
+**Saved samples** are available at `/samples` and via `/api/samples`. They persist across
+sessions and are separate from fresh scans.
 
-**Scans are short-lived and private to the tab.** Review state and the list of scans a tab
-started live in memory only (no localStorage or sessionStorage), so a reload, a new tab or
-a direct visit starts empty, and a link to a scan then shows "expired or not found". When a
-tab is left or reloaded it asks the server to delete its scans at once; whatever that
-misses, the server deletes `SCAN_TTL_MINUTES` (default 30) after creation, together with the
-exports and any leftover temp files. The scan overview states when. Download the report or
-the review notes to keep them.
+**Save your work before reloading or leaving the tab.** The browser keeps review changes
+in memory. In local and Docker mode, the server deletes scans after `SCAN_TTL_MINUTES`
+(default 30 minutes) or on an earlier successful deletion request.
 
 ### API
+
+On Vercel, `POST /api/scan` returns the completed result in `inline` with the report,
+HTML, SARIF and a base64 PDF. The server discards the temporary files. The tab handles
+fresh downloads without polling or deleting a stored job. Sample and rules endpoints
+remain available in both modes.
+
+The following job lifecycle applies to local and Docker deployments.
+
 | Endpoint | |
 |---|---|
 | `POST /api/scan` | multipart zip (field `file`) or JSON `{"git_url": ...}` -> `202 {"scan_id", "delete_token"}` (the token is shown once) |
