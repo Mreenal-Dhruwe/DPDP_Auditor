@@ -2,23 +2,23 @@
 // Links follow the scan or saved sample in the URL, else the last scan this tab opened.
 // With neither there is no report to point at: those items are disabled, never a default report.
 
-import { BookOpen, ChevronRight, Columns3, FileChartColumn, House, LayoutDashboard, Library, ScanLine } from "lucide-react";
+import { BookOpen, Columns3, FileChartColumn, House, LayoutDashboard, Library, ScanLine } from "lucide-react";
 import { useLayoutEffect } from "react";
 import { Outlet, useLocation, useParams } from "react-router";
 import { scanBase } from "../lib/paths";
-import { isSample, useLastScope } from "../lib/scope";
+import { useLastScope } from "../lib/scope";
 import { ToastProvider } from "../lib/toast";
 import { WorkspaceDock } from "./WorkspaceDock";
 
 type Page = "overview" | "scan" | "findings" | "report" | "samples" | "rules";
 
-function pageOf(pathname: string): { page: Page; label: string } {
-  if (pathname === "/scan" || pathname.endsWith("/progress")) return { page: "scan", label: "New scan" };
-  if (pathname.startsWith("/rules")) return { page: "rules", label: "Rule catalogue" };
-  if (pathname === "/samples") return { page: "samples", label: "Saved samples" };
-  if (/^\/(scans|samples)\/[^/]+\/findings/.test(pathname)) return { page: "findings", label: "Findings" };
-  if (/^\/(scans|samples)\/[^/]+\/report/.test(pathname)) return { page: "report", label: "Report" };
-  return { page: "overview", label: "Overview" };
+function pageOf(pathname: string): Page {
+  if (pathname === "/scan" || pathname.endsWith("/progress")) return "scan";
+  if (pathname.startsWith("/rules")) return "rules";
+  if (pathname === "/samples") return "samples";
+  if (/^\/(scans|samples)\/[^/]+\/findings/.test(pathname)) return "findings";
+  if (/^\/(scans|samples)\/[^/]+\/report/.test(pathname)) return "report";
+  return "overview";
 }
 
 export function Shell() {
@@ -27,8 +27,7 @@ export function Shell() {
   const last = useLastScope();
   const scanId = routeScan ?? (sampleRoute ? `sample-${sampleRoute}` : undefined) ?? last?.scanId ?? null;
   const base = scanId ? scanBase(scanId) : null;
-  const target = sampleRoute ?? (last && last.scanId === scanId ? last.target : "");
-  const { page, label } = pageOf(location.pathname);
+  const page = pageOf(location.pathname);
 
   // New page, top of the page - but opening or closing the evidence drawer is not a new page.
   const pageKey = (location.state as { board?: { pathname: string } } | null)?.board?.pathname ?? location.pathname;
@@ -52,24 +51,7 @@ export function Shell() {
         <a className="skip" href="#content">
           Skip to content
         </a>
-        <WorkspaceDock items={nav}>
-          <div className="crumb">
-            <span>DPDP Auditor</span>
-            <ChevronRight aria-hidden="true" />
-            <span>{label}</span>
-            {scanId && (page === "overview" || page === "findings" || page === "report") && (
-              <span className={`scope${isSample(scanId) ? " sample" : ""}`}>
-                {isSample(scanId) ? "Saved sample" : "Scan"}
-                {target && (
-                  <>
-                    {" · "}
-                    <b>{target}</b>
-                  </>
-                )}
-              </span>
-            )}
-          </div>
-        </WorkspaceDock>
+        <WorkspaceDock items={nav} />
         <main id="content" tabIndex={-1}>
           <Outlet />
         </main>

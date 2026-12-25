@@ -14,7 +14,7 @@
 // a failed scan, the review board (move, in-memory review state, scanner fields unchanged, drag,
 // Undo, drawer, cleared on reload), short-lived scans (other visitors, delete token, TTL state,
 // saved samples), a fresh session (landing only, no report requested, saved samples only under
-// /samples with a banner on every screen, no report in the production bundle),
+// /samples with identifying page labels, no report in the production bundle),
 // keyboard order, landing navigation and reduced motion, and 390 px layouts on every route.
 
 import { execFileSync } from "node:child_process";
@@ -82,7 +82,7 @@ async function scanAndCheck(page, start, label, timeoutMs) {
     const row = await page.getAttribute(`[aria-label='Filter by severity'] button:has-text('${label}')`, "aria-label");
     check(row.startsWith(`${label}: ${count} findings`), `breakdown ${severity} shows ${count}`);
   }
-  check((await page.locator(".recharts-bar-rectangle").count()) > 0 || report.summary.total === 0, "provision chart drawn");
+  check((await page.locator(".provision-columns .audit-column").count()) > 0 || report.summary.total === 0, "provision chart drawn");
   check(await page.isVisible("text=rules checked automatically"), "coverage box shown");
 
   // Filter by the most severe finding's severity, then open it.
@@ -94,13 +94,19 @@ async function scanAndCheck(page, start, label, timeoutMs) {
     const matches = report.findings.filter(f => f.severity === first.severity);
     await page.waitForSelector(`[aria-label=Severity] button.sev-${first.severity}[aria-pressed=true]`);
     check(await page.locator(".audit-dot").count() === matches.length, "each matching finding has a map dot");
+    check(await page.locator(".audit-map-actions [aria-expanded=false]").count() === 2, "map controls start collapsed");
+    await page.getByRole("button", { name: "Scan summary", exact: true }).click();
+    await page.getByRole("heading", { name: "Scan summary", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Close scan summary" }).click();
+    await page.getByRole("button", { name: "Matched rules", exact: true }).click();
+    await page.locator(".audit-rule-toggle").first().click();
+    check(await page.locator(".audit-rule-toggle[aria-expanded=true]").count() === 1, "matched rules opens on request and expands a rule");
+    await page.getByRole("button", { name: "Close matched rules" }).click();
     await page.locator(".audit-dot").first().click();
-    check(await page.isVisible(".audit-preview") && await page.isVisible(".audit-rule-toggle[aria-expanded=true]"),
-      "a dot opens the map preview and its matching rule");
-    await page.click(".audit-preview-tools > button");
-    await page.waitForSelector(".audit-detail");
+    await page.waitForSelector(".audit-inspector[open]");
+    check(await page.locator(".audit-inspector").evaluate(dialog => dialog.matches(":modal")), "a dot opens a modal");
     await page.keyboard.press("Escape");
-    await page.waitForSelector(".audit-preview");
+    await page.waitForSelector(".audit-inspector[open]", { state: "detached" });
     check(await page.isVisible(".audit-dot[aria-pressed=true]"), "closing details preserves the selected dot");
     await page.getByRole("button", { name: "List", exact: true }).click();
     await page.locator("tbody .rowtitle").first().click();
@@ -137,7 +143,8 @@ async function scanAndCheck(page, start, label, timeoutMs) {
       check(bytes.subarray(0, 5).toString() === "%PDF-" && bytes.length > 5000,
         `export pdf -> ${download.suggestedFilename()} (${Math.round(bytes.length / 1024)} KB, valid PDF header)`);
     }
-    await page.click("text=Back to list");
+    await page.getByRole("button", { name: "Close finding details" }).click();
+    await page.waitForSelector(".audit-inspector[open]", { state: "detached" });
     await page.waitForSelector("tbody .rowtitle");
     const returned = new URL(page.url()).searchParams;
     check(returned.get("view") === "list" && returned.get("sev") === first.severity && !returned.has("finding"),
@@ -425,9 +432,9 @@ async function expiryAndPrivacy(browser, zip) {
   check(await pageB.isVisible("#samples >> text=not live scans"), "the list says they are saved samples, not live scans");
   await pageB.click("#samples a:has-text('juice-shop')");
   await pageB.waitForSelector("text=Showing");
-  check(await pageB.isVisible("text=Saved sample, not your scan"), "a saved sample is labelled on its overview");
+  check(await pageB.isVisible(".heading .eyebrow:has-text('Saved sample')"), "a saved sample is labelled on its overview");
   await pageB.reload();
-  check(await pageB.waitForSelector("text=Saved sample, not your scan", { timeout: 8000 }).then(() => true, () => false), "a saved sample still loads after a reload");
+  check(await pageB.waitForSelector(".heading .eyebrow:has-text('Saved sample')", { timeout: 8000 }).then(() => true, () => false), "a saved sample still loads after a reload");
   const sampleExport = await pageB.request.get(`${BASE}/api/samples/juice-shop/report.html`);
   check(sampleExport.ok(), "saved samples can be exported");
   await a.close();
@@ -475,19 +482,19 @@ async function freshSession(browser) {
   await page.click(".samplecard:has-text('juice-shop')");
   await page.waitForURL(/\/samples\/juice-shop$/);
   await page.waitForSelector("text=Showing");
-  const banner = ".samplebanner:has-text('Saved sample, not your scan')";
-  check(await page.isVisible(banner), "the overview of a saved sample carries the banner");
+  const sampleLabel = ".heading .eyebrow:has-text('Saved sample')";
+  check(await page.isVisible(sampleLabel), "the overview identifies the saved sample");
   check((await page.getAttribute("a[aria-label='Findings']", "href")) === "/samples/juice-shop/findings", "the menu follows the /samples/... route");
   await workspaceLink(page, "Findings");
   await page.waitForSelector(".finding-card");
-  check(await page.isVisible(banner), "the findings board carries the banner");
+  check(await page.isVisible(sampleLabel), "the findings board identifies the saved sample");
   await page.click(".cardtitle >> nth=0");
   await page.waitForSelector("dialog.drawer[open]");
-  check(await page.isVisible(banner + " >> visible=true") || (await page.locator(".samplebanner").count()) === 1, "the banner stays while a finding is open");
+  check(await page.isVisible("dialog.drawer .eyebrow:has-text('Saved sample')"), "the finding detail identifies the saved sample");
   await page.keyboard.press("Escape");
   await workspaceLink(page, "Report");
   await page.waitForSelector("text=Compliance report");
-  check(await page.isVisible(banner), "the report page carries the banner");
+  check(await page.isVisible(sampleLabel), "the report page identifies the saved sample");
   check(!(await page.isVisible("text=deleted from the server")), "a saved sample is not described as expiring");
   // a live scan and a saved sample never share the "last scan" slot
   await page.goto(BASE + "/");

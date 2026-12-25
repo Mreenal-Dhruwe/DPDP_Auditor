@@ -1,6 +1,6 @@
 import { type LucideIcon } from "lucide-react";
 import { motion, useSpring } from "motion/react";
-import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { Link, useLocation } from "react-router";
 import "./workspace-dock.css";
 
@@ -76,7 +76,7 @@ function DockOption({ item, index, count, hovered, reduced, onHover, onSelect }:
   </li>;
 }
 
-export function WorkspaceDock({ items, children }: { items: DockItem[]; children: ReactNode }) {
+export function WorkspaceDock({ items }: { items: DockItem[] }) {
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState<number | null>(null);
   const [reduced, setReduced] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -124,7 +124,6 @@ export function WorkspaceDock({ items, children }: { items: DockItem[]; children
   return (
     <header className="workspace-dock" data-open={open || undefined} style={{ "--dock-count": items.length } as CSSProperties}>
       <div className="dock-header">
-        {children}
         <div className="dock-capsule">
           <span className="dock-shell" aria-hidden="true" />
           <button type="button" ref={trigger} className="dock-trigger"

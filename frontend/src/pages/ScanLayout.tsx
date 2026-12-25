@@ -42,24 +42,9 @@ export function ScanLayout() {
   return (
     <Context.Provider value={{ scanId, report }}>
       <ReviewProvider key={scanId} scanId={scanId} findingIds={report.findings.map((f) => f.id)}>
-        {saved && <SampleBanner name={name} />}
         <Outlet />
       </ReviewProvider>
     </Context.Provider>
-  );
-}
-
-/** Shown on every screen of a saved sample, so it can never be mistaken for the visitor's scan. */
-function SampleBanner({ name }: { name: string }) {
-  return (
-    <div className="samplebanner" role="note">
-      <b>Saved sample, not your scan.</b>
-      <span>
-        A report saved earlier from the scanner command line ({name}). Nothing from your code is in it, it never expires, and nothing you do here
-        changes it.
-      </span>
-      <Link to="/scan">Run your own scan</Link>
-    </div>
   );
 }
 

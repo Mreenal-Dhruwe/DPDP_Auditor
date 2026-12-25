@@ -16,6 +16,7 @@ import type { Finding } from "../types/contract";
 import { CONFIDENCES, SEVERITIES } from "../types/contract";
 import { FindingDetailPage, FindingView } from "./FindingDetail";
 import { scanBase } from "../lib/paths";
+import { isSample } from "../lib/scope";
 import { useScan } from "./ScanLayout";
 
 const COLUMN_ICON = { Open: Circle, Triaged: CircleDashed, "In progress": CircleDot, Resolved: CircleCheck } as const;
@@ -57,7 +58,7 @@ function Workspace() {
   return (
     <section className="page arrive workspacepage">
       <Heading
-        eyebrow="Review workspace"
+        eyebrow={isSample(scanId) ? "Saved sample · Review workspace" : "Review workspace"}
         title="Findings"
         sub={
           <>

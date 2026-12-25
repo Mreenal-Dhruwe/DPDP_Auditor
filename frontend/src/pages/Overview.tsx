@@ -1,7 +1,7 @@
 // Both report routes share this workspace. The URL keeps filters, presentation and selection.
-import { ArrowRight, ArrowUpRight, Columns3, FileChartColumn } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Columns3, FileChartColumn, Fingerprint, ListChecks, ShieldCheck } from "lucide-react";
 import { useReducedMotion } from "motion/react";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { FindingFilters, FindingsTable } from "../components/FindingsTable";
 import { ProvisionChart } from "../components/ProvisionChart";
@@ -44,8 +44,6 @@ export function Overview() {
   const id = params.get("finding");
   const index = id ? inView.findIndex(f => f.id === id) : -1;
   const current = inView[index];
-  const previous = useRef<{ y: number; focus: Element | null } | null>(null);
-  const inspector = useRef<HTMLDivElement>(null);
   const controls = useRef<HTMLDivElement>(null);
 
   function update(next: Filters, asList = list) {
@@ -55,7 +53,6 @@ export function Overview() {
   }
 
   function inspect(f: Finding) {
-    if (!current) previous.current = { y: window.scrollY, focus: document.activeElement };
     const query = new URLSearchParams(params);
     query.set("finding", f.id);
     setParams(query, { replace: !!current, state: { fromOverview: !current || location.state?.fromOverview } });
@@ -66,21 +63,6 @@ export function Overview() {
     else update(filters);
   }
 
-  useLayoutEffect(() => {
-    if (current) {
-      inspector.current?.focus({ preventScroll: true });
-      const top = inspector.current?.getBoundingClientRect().top ?? 0;
-      if (top < 90 || top > window.innerHeight * .45) {
-        inspector.current?.scrollIntoView({ block: "start" });
-      }
-    } else if (previous.current) {
-      const { y, focus } = previous.current;
-      previous.current = null;
-      if (focus instanceof HTMLElement || focus instanceof SVGElement) focus.focus({ preventScroll: true });
-      window.scrollTo(0, y);
-    }
-  }, [current]);
-
   function showMatches(patch: Partial<Filters>, asList = list) {
     update({ ...filters, ...patch }, asList);
     controls.current?.scrollIntoView({ block: "start", behavior: reduced ? "instant" : "smooth" });
@@ -89,7 +71,7 @@ export function Overview() {
   return (
     <section className="page audit-overview">
       <Heading
-        eyebrow="Audit overview"
+        eyebrow={isSample(scanId) ? "Saved sample · Audit overview" : "Audit overview"}
         title={report.target}
         sub={<>
           {formatDate(report.generated_at)} · {report.files_scanned.toLocaleString()} files · rules v{report.rules_version}
@@ -102,16 +84,8 @@ export function Overview() {
         </div>
       </Heading>
 
-      {current && (
-        <div className="audit-inspector" tabIndex={-1} ref={inspector} onKeyDown={(e) => {
-          if (e.key === "Escape" && !e.defaultPrevented) close();
-        }}>
-          <FindingInspector findings={inView} index={index} list={list} onChange={inspect} onClose={close} />
-        </div>
-      )}
-
-      {/* Keep the map camera, accordion, page and focused row intact during inspection. */}
-      <div hidden={!!current} ref={controls} className="audit-explorer">
+      <FindingInspector findings={inView} index={index} onChange={inspect} onClose={close} />
+      <div ref={controls} className="audit-explorer">
         <FindingFilters findings={report.findings} filters={filters} list={list} onChange={update} />
         {!list && (
           <FindingMap key={filterKey} findings={inView} onInspect={inspect}
@@ -121,19 +95,18 @@ export function Overview() {
           list={list} onInspect={inspect} />
 
         <div className="audit-charts">
-          <section>
-            <h2 className="type-pixel">Finding breakdown</h2>
+          <section className="audit-confidence-card">
             <Breakdown findings={inCategory} selected={filters.severities}
               onToggle={(s) => showMatches({ severities: filters.severities.includes(s)
                 ? filters.severities.filter((x) => x !== s) : [...filters.severities, s] })} />
           </section>
-          <section>
+          <section className="audit-provision-card">
             <ProvisionChart findings={inCategory} selected={filters.provision} onSelect={(provision) => showMatches({ provision })} />
           </section>
         </div>
         <ScanInsights scanId={scanId} findings={inView} />
       </div>
-      {!current && <p className="footnote">{report.disclaimer}</p>}
+      <p className="footnote">{report.disclaimer}</p>
     </section>
   );
 }
@@ -148,51 +121,42 @@ function ExpiryNote({ scanId }: { scanId: string }) {
   );
 }
 
-/** Severity rows split by detection confidence: confirmed (high) right, to confirm left.
- *  Each row is a severity filter for the table. */
+/** Each column splits one severity by confidence and toggles its filter. */
 function Breakdown({ findings, selected, onToggle }: { findings: Finding[]; selected: Severity[]; onToggle: (s: Severity) => void }) {
   const rows = SEVERITIES.map((s) => ({
     severity: s,
     high: findings.filter((f) => f.severity === s && f.confidence === "high").length,
     review: findings.filter((f) => f.severity === s && f.confidence !== "high").length,
   }));
-  const max = Math.max(1, ...rows.flatMap((r) => [r.high, r.review]));
+  const max = Math.max(1, ...rows.map(r => r.high + r.review));
   return (
-    <div className="breakdown">
-      <div className="legend" aria-hidden="true">
-        <span className="tocheck">
-          <i />
-          Needs confirmation (medium or low confidence)
-        </span>
-        <span className="sure">
-          <i />
-          High confidence
-        </span>
+    <div className="audit-breakdown">
+      <div className="audit-chart-heading">
+        <h2>Finding breakdown</h2>
+        <div className="audit-chart-legend">
+          <span><i />High confidence</span>
+          <span><i />Needs confirmation</span>
+        </div>
       </div>
-      <div role="group" aria-label="Filter by severity">
+      <div className="audit-columns" role="group" aria-label="Filter by severity">
         {rows.map((r) => (
           <button
             key={r.severity}
             type="button"
-            className={`compare sev-${r.severity}`}
+            className={`audit-column sev-${r.severity}`}
+            title={`${r.high} high confidence · ${r.review} need confirmation`}
             aria-pressed={selected.includes(r.severity)}
             aria-label={`${SEVERITY_LABEL[r.severity]}: ${r.high + r.review} findings, ${r.high} high confidence, ${r.review} to confirm`}
             onClick={() => onToggle(r.severity)}
           >
-            <span className="sevname">
-              <i aria-hidden="true" />
-              {SEVERITY_LABEL[r.severity]}
-            </span>
-            <span className="halves" aria-hidden="true">
-              <span>
-                <b className="tabular">{r.review}</b>
-                <i style={{ width: `${(r.review / max) * 72}%` }} />
-              </span>
-              <span>
-                <i style={{ width: `${(r.high / max) * 72}%` }} />
-                <b className="tabular">{r.high}</b>
+            <span className="audit-bar-slot" aria-hidden="true">
+              <span className="audit-bar" style={{ height: `${((r.high + r.review) / max) * 88}%` }}>
+                <b>{r.high + r.review}</b>
+                {r.high > 0 && <i className="audit-confirmed" style={{ flexGrow: r.high }} />}
+                {r.review > 0 && <i className="audit-unconfirmed" style={{ flexGrow: r.review }} />}
               </span>
             </span>
+            <span className="audit-axis-label"><i />{SEVERITY_LABEL[r.severity]}</span>
           </button>
         ))}
       </div>
@@ -214,14 +178,12 @@ function ScanInsights({ scanId, findings }: { scanId: string; findings: Finding[
   return (
     <div className="audit-insights">
       <section>
-        <h2 className="type-pixel">Scan coverage</h2>
-        <strong className="tabular">
-          {checked}
-          <span>/{total}</span>
-        </strong>
-        <p>rules checked automatically</p>
-        <div className="track">
-          <i style={{ transform: `scaleX(${total ? checked / total : 0})` }} />
+        <h2><ShieldCheck /> Scan coverage</h2>
+        <div className="audit-coverage-stat">
+          <div className="audit-coverage-ring" style={{ background: `conic-gradient(#cce5dc ${total ? checked / total : 0}turn, #ffffff19 0)` }}>
+            <strong className="tabular">{checked}<span>/{total}</span></strong>
+          </div>
+          <p>Rules checked automatically</p>
         </div>
         <div className="chips">
           {Object.entries(coverage?.files_by_kind ?? {})
@@ -235,7 +197,7 @@ function ScanInsights({ scanId, findings }: { scanId: string; findings: Finding[
         <small>No finding for a checked rule means its detector saw no sign of the problem, not that the code is compliant.</small>
       </section>
       <section>
-        <h2 className="type-pixel">Personal data exposed</h2>
+        <h2><Fingerprint /> Personal data exposed</h2>
         <strong className="tabular">{pii.length}</strong>
         <p>
           kinds of personal data in {files} file{files === 1 ? "" : "s"}
@@ -253,7 +215,7 @@ function ScanInsights({ scanId, findings }: { scanId: string; findings: Finding[
         )}
       </section>
       <section>
-        <h2 className="type-pixel">Review queue</h2>
+        <h2><ListChecks /> Review queue</h2>
         <strong className="tabular">{toConfirm}</strong>
         <p>findings to confirm against the project (medium or low confidence)</p>
         <div className="track">

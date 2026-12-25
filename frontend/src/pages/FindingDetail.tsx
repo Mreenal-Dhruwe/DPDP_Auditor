@@ -13,6 +13,7 @@ import { ConfidenceMeter, Heading, Notice, SeverityBadge } from "../components/u
 import { applyFilters, describeLocation, isFiltered, piiLabel, readFilters } from "../lib/findings";
 import type { Finding } from "../types/contract";
 import { scanBase } from "../lib/paths";
+import { isSample } from "../lib/scope";
 import { useScan } from "./ScanLayout";
 
 const CONFIDENCE_TEXT = {
@@ -71,6 +72,7 @@ export function FindingView({ finding, inDrawer = false }: { finding: Finding; i
       <Heading
         eyebrow={
           <>
+            {isSample(scanId) && "Saved sample · "}
             <Link className="mono rulelink" to={`/rules?q=${finding.rule_id}#${finding.rule_id}`}>
               {finding.rule_id}
             </Link>{" "}

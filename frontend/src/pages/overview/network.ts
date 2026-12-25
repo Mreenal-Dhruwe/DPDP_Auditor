@@ -46,16 +46,16 @@ export function layoutNetwork(groups: RuleGroup[]) {
     }
   }
 
-  const radius = Math.max(65, ...packed.map(p => Math.hypot(p.x / 1.24, p.y) + p.r));
-  const scale = 211 / radius;
+  const radius = Math.max(78, ...packed.map(p => Math.hypot(p.x, p.y) + p.r));
+  const scale = 244 / radius;
   const files = new Map<string, Point>();
   let fileLinks = "";
   const hubs = packed.map(({ id, hits, x, y, r }, i) => {
-    const hub = { x: round(300 + x * scale * 1.21), y: round(250 + y * scale) };
+    const hub = { x: round(300 + x * scale), y: round(300 + y * scale) };
     const dots = hits.map((finding, j) => {
       const angle = (j + 1) * GOLDEN_ANGLE + i * 1.71 + Math.sin(j * 7) * .048;
       const dist = (r - 6) * scale * Math.sqrt((j + 2.2) / (hits.length + 1.2));
-      return { finding, x: round(hub.x + Math.cos(angle) * dist * 1.16), y: round(hub.y + Math.sin(angle) * dist) };
+      return { finding, x: round(hub.x + Math.cos(angle) * dist), y: round(hub.y + Math.sin(angle) * dist) };
     });
     // Cross-links connect consecutive matches in the same file. No synthetic dependencies.
     for (const dot of dots) {
@@ -83,9 +83,22 @@ export function layoutNetwork(groups: RuleGroup[]) {
   return { hubs, links, fileLinks };
 }
 
-// A quiet, non-interactive stippled rim, drawn as a single path behind the data.
-export const rim = Array.from({ length: 320 }, (_, i) => {
-  const a = i * GOLDEN_ANGLE;
-  const r = Math.sqrt(1 - Math.pow(i / 410, 2));
-  return `M${round(300 + Math.cos(a) * r * 281)} ${round(250 + Math.sin(a) * r * 231)}h.01`;
-}).join("");
+// Stippling gives the field its circular silhouette. It never represents a finding.
+export const field = (() => {
+  let seed = 842781;
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 2 ** 32;
+  };
+  const paths = ["", "", ""];
+  for (let i = 0; i < 325; i++) {
+    const angle = i * GOLDEN_ANGLE + (random() - .5) * .16;
+    const radius = i < 110 ? 244 + random() * 35 : Math.sqrt(random()) * 266;
+    const point = {
+      x: round(300 + Math.cos(angle) * radius),
+      y: round(300 + Math.sin(angle) * radius),
+    };
+    paths[Math.floor(random() * paths.length)] += `M${point.x} ${point.y}h.01`;
+  }
+  return paths;
+})();

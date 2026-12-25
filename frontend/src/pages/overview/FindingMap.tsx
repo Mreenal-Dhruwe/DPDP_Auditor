@@ -1,17 +1,14 @@
-import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Crosshair, FileCode2, List, Minus,
-  Plus, Scan, Shapes, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Crosshair, FileCode2, List, Minus, PanelRight, Plus, Scan, X } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { RuleIcon } from "../../components/FindingsTable";
-import { ConfidenceMeter, SeverityBadge } from "../../components/ui";
 import { describeLocation, provisionsOf, SEVERITY_LABEL } from "../../lib/findings";
 import { SEVERITIES, type Finding } from "../../types/contract";
 import { useScan } from "../ScanLayout";
-import { groupRules, layoutNetwork, rim, type Point, type RuleGroup } from "./network";
+import { groupRules, layoutNetwork, field, type Point, type RuleGroup } from "./network";
 
 type PickFinding = (f: Finding) => void;
 const cameraHome = { x: 0, y: 0, zoom: 1 };
-const pinnedScale = .77;
 
 export function FindingMap({ findings, onInspect, onList }: {
   findings: Finding[];
@@ -22,62 +19,73 @@ export function FindingMap({ findings, onInspect, onList }: {
   const [selected, setSelected] = useState<Finding>();
   const [hover, setHover] = useState<Finding>();
   const [hoverRule, setHoverRule] = useState("");
-  const active = groups.find(g => g.id === selected?.rule_id);
+  const [activeRule, setActiveRule] = useState("");
+  const [panel, setPanel] = useState<"rules" | "summary">();
+  const rulesTrigger = useRef<HTMLButtonElement>(null);
+  const summaryTrigger = useRef<HTMLButtonElement>(null);
   const rail = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
 
-  // Scroll the rail only, without moving the map out of view on small screens.
+  function closePanel() {
+    (panel === "rules" ? rulesTrigger : summaryTrigger).current?.focus({ preventScroll: true });
+    setPanel(undefined);
+  }
+
   useLayoutEffect(() => {
+    if (panel !== "rules" || !activeRule || !rail.current) return;
     const box = rail.current;
-    const row = box?.querySelector<HTMLElement>("[data-expanded=true]");
-    if (!box || !row) return;
-    const folds = [...box.querySelectorAll<HTMLElement>(".audit-fold")];
-    const fold = row.querySelector<HTMLElement>(".audit-fold")!;
-    const closing = folds.slice(0, folds.indexOf(fold)).reduce((sum, el) => sum + el.offsetHeight, 0);
-    const y = row.offsetTop - closing;
-    const bottom = y + row.offsetHeight - fold.offsetHeight + fold.scrollHeight;
-    const top = Math.min(y, Math.max(box.scrollTop, bottom - box.clientHeight));
-    box.scrollTo({ top, behavior: reduced ? "instant" : "smooth" });
-  }, [active, reduced]);
+    const row = box.querySelector<HTMLElement>("[data-expanded=true]");
+    if (row && (row.offsetTop < box.scrollTop || row.offsetTop + row.offsetHeight > box.scrollTop + box.clientHeight)) {
+      box.scrollTop = Math.max(0, row.offsetTop - 4);
+    }
+  }, [panel, activeRule]);
 
-  function pick(f: Finding) {
-    setSelected(f);
+  function pick(finding: Finding) {
+    setSelected(finding);
     setHover(undefined);
+    onInspect(finding);
   }
 
   return (
-    <div className="audit-stage" onKeyDown={e => { if (e.key === "Escape") setSelected(undefined); }}>
-      <section className="audit-map" aria-label="Finding map">
-        <div className="audit-overlay">
-          {selected && active ? (
-            <MapPreview finding={selected} group={active} onPick={pick} onInspect={onInspect} onClose={() => setSelected(undefined)} />
-          ) : <MapSummary findings={findings} />}
-        </div>
-        {findings.length ? (
-          <Network groups={groups} selected={selected} hover={hover} hoverRule={hoverRule}
-            onHover={setHover} onPick={pick} />
-        ) : <div className="audit-map-empty"><Scan />No findings in view</div>}
-        <div className="audit-map-key">
-          <span><i /> Rule</span><span><i /> Finding</span>
-          <span className="audit-map-hint">{findings.length ? "Select a dot to inspect" : ""}</span>
-        </div>
-      </section>
-      <aside className="audit-rail">
+    <section className="audit-map" aria-label="Finding map" onKeyDown={event => {
+      if (event.key === "Escape" && panel) closePanel();
+    }}>
+      {findings.length ? (
+        <Network groups={groups} selected={selected} hover={hover} hoverRule={hoverRule || (panel === "rules" ? activeRule : "")}
+          onHover={setHover} onPick={pick} onRule={rule => { setActiveRule(rule); setPanel("rules"); }} />
+      ) : <div className="audit-map-empty"><Scan />No findings in view</div>}
+
+      <div className="audit-map-actions">
+        <button ref={summaryTrigger} aria-expanded={panel === "summary"} aria-controls="audit-summary"
+          onClick={() => setPanel(panel === "summary" ? undefined : "summary")}>
+          <Scan size={16} /> Scan summary
+        </button>
+        <button ref={rulesTrigger} aria-expanded={panel === "rules"} aria-controls="audit-rules"
+          onClick={() => setPanel(panel === "rules" ? undefined : "rules")}>
+          <PanelRight size={16} /> Matched rules
+        </button>
+      </div>
+
+      <div className="audit-overlay" id="audit-summary" data-open={panel === "summary"} inert={panel !== "summary"}>
+        <MapSummary findings={findings} onClose={closePanel} />
+      </div>
+
+      <aside className="audit-rail" id="audit-rules" data-open={panel === "rules"} inert={panel !== "rules"} aria-label="Matched rules">
         <div className="audit-rail-head">
-          <h2 className="type-pixel"><Shapes /> Matched rules</h2><span>{groups.length}</span>
+          <h2>Matched rules <span>{groups.length}</span></h2>
+          <button className="icon-btn" onClick={closePanel} aria-label="Close matched rules"><X size={16} /></button>
         </div>
         <div className="audit-rule-scroll" ref={rail}>
           {!groups.length && <p className="emptyrow">No matching rules</p>}
           {groups.map(group => {
-            const f = group.hits[0];
-            const open = group === active;
+            const finding = group.hits[0];
+            const open = group.id === activeRule;
             const files = new Set(group.hits.map(hit => hit.file).filter(Boolean)).size;
             return (
               <div key={group.id} className="audit-rule" data-expanded={open} data-lit={hover?.rule_id === group.id}
-                onMouseMove={() => setHoverRule(group.id)} onMouseLeave={() => setHoverRule("")}>
-                <button className="audit-rule-toggle" aria-expanded={open} onClick={() => setSelected(open ? undefined : f)}>
-                  <span className="audit-glyph"><RuleIcon finding={f} /></span>
-                  <span><small className="mono">{group.id}</small><strong>{f.title}</strong></span>
+                onPointerEnter={() => setHoverRule(group.id)} onPointerLeave={() => setHoverRule("")}>
+                <button className="audit-rule-toggle" aria-expanded={open} onClick={() => setActiveRule(open ? "" : group.id)}>
+                  <span className="audit-glyph"><RuleIcon finding={finding} /></span>
+                  <span><small className="mono">{group.id}</small><strong>{finding.title}</strong></span>
                   <b className="tabular">{group.hits.length}</b><ChevronDown />
                 </button>
                 <div className="audit-fold" data-open={open} inert={!open}>
@@ -87,11 +95,11 @@ export function FindingMap({ findings, onInspect, onList }: {
                         <span>{files} file{files === 1 ? "" : "s"}</span>
                         <span>{group.hits.filter(hit => hit.confidence === "high").length} high confidence</span>
                       </div>
-                      <div className="chips">{provisionsOf(f).map(p => <span key={p}>{p}</span>)}</div>
-                      <p>{f.law.requirement}</p>
+                      <div className="chips">{provisionsOf(finding).map(p => <span key={p}>{p}</span>)}</div>
+                      <p>{finding.law.requirement}</p>
                       <div className="audit-rule-actions">
                         <button onClick={() => onList(group.id)}><List size={14} /> Show in list <ArrowRight size={14} /></button>
-                        {open && selected && <button onClick={() => onInspect(selected)}>View details <ArrowRight size={14} /></button>}
+                        <button onClick={() => pick(selected?.rule_id === group.id ? selected : finding)}>View details <ArrowRight size={14} /></button>
                       </div>
                     </div>
                   </div>
@@ -101,7 +109,12 @@ export function FindingMap({ findings, onInspect, onList }: {
           })}
         </div>
       </aside>
-    </div>
+      {findings.length > 0 && (
+        <div className="audit-map-key">
+          <span><i /> Rule</span><span><i /> Finding</span>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -117,12 +130,12 @@ function Dial({ value, total, label }: { value: number; total: number; label: st
   </div>;
 }
 
-function MapSummary({ findings }: { findings: Finding[] }) {
+function MapSummary({ findings, onClose }: { findings: Finding[]; onClose: () => void }) {
   const { report } = useScan();
   const checked = report.coverage?.rules_checked.length ?? 0;
   return (
     <div className="audit-summary">
-      <h2><Scan /> Scan summary</h2>
+      <div className="between"><h2>Scan summary</h2><button className="icon-btn" onClick={onClose} aria-label="Close scan summary"><X size={16} /></button></div>
       <div className="audit-count">
         <strong className="tabular">{findings.length}</strong>
         <span>{findings.length === 1 ? "Finding" : "Findings"} in view<small>of {report.summary.total} total</small></span>
@@ -144,45 +157,20 @@ function MapSummary({ findings }: { findings: Finding[] }) {
   );
 }
 
-function MapPreview({ finding, group, onPick, onInspect, onClose }: {
-  finding: Finding; group: RuleGroup; onPick: PickFinding; onInspect: PickFinding; onClose: () => void;
-}) {
-  const index = group.hits.indexOf(finding);
-  return (
-    <div className="audit-preview">
-      <div className="between">
-        <span className="mono">{finding.rule_id}</span>
-        <button aria-label="Close preview" onClick={onClose}><X size={16} /></button>
-      </div>
-      <div key={finding.id} aria-live="polite">
-        <h3>{finding.title}</h3>
-        <div className="audit-preview-meta"><SeverityBadge severity={finding.severity} /><ConfidenceMeter confidence={finding.confidence} /></div>
-        <p className="mono" title={describeLocation(finding)}>{describeLocation(finding)}</p>
-      </div>
-      <div className="between audit-preview-tools">
-        <button onClick={() => onInspect(finding)}>View details <ArrowRight size={14} /></button>
-        {group.hits.length > 1 && <span className="tabular">
-          <button aria-label="Previous match" disabled={!index} onClick={() => onPick(group.hits[index - 1])}><ChevronLeft /></button>
-          {index + 1}/{group.hits.length}
-          <button aria-label="Next match" disabled={index === group.hits.length - 1} onClick={() => onPick(group.hits[index + 1])}><ChevronRight /></button>
-        </span>}
-      </div>
-    </div>
-  );
-}
-
-function Network({ groups, selected, hover, hoverRule, onHover, onPick }: {
+function Network({ groups, selected, hover, hoverRule, onHover, onPick, onRule }: {
   groups: RuleGroup[];
   selected?: Finding;
   hover?: Finding;
   hoverRule: string;
   onHover: (f?: Finding) => void;
   onPick: PickFinding;
+  onRule: (rule: string) => void;
 }) {
   const graph = useMemo(() => layoutNetwork(groups), [groups]);
-  const pin = selected && graph.hubs.find(g => g.id === selected.rule_id)?.dots.find(d => d.finding === selected);
   const focus = hover?.rule_id || hoverRule || selected?.rule_id;
   const svg = useRef<SVGSVGElement>(null);
+
+  const activate = (finding: Finding, hub: boolean) => hub ? onRule(finding.rule_id) : onPick(finding);
 
   // Roving focus keeps keyboard traversal short even on large scans.
   const input = (finding: Finding, hub: boolean) => ({
@@ -191,13 +179,13 @@ function Network({ groups, selected, hover, hoverRule, onHover, onPick }: {
     "aria-label": hub ? `Preview rule ${finding.rule_id}` : `${finding.rule_id}, ${finding.title}, ${describeLocation(finding)}`,
     onPointerEnter: (e: PointerEvent) => { if (e.pointerType === "mouse" && !e.buttons) onHover(finding); },
     onPointerLeave: () => onHover(),
-    onClick: () => onPick(finding),
+    onClick: () => activate(finding, hub),
     onKeyDown: (e: React.KeyboardEvent) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        onPick(finding);
+        activate(finding, hub);
       }
-      if (e.key.startsWith("Arrow") && svg.current) {
+      if (["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"].includes(e.key) && svg.current) {
         e.preventDefault();
         const dots = [...svg.current.querySelectorAll<SVGElement>(".audit-dot")];
         const i = dots.indexOf(e.currentTarget as SVGElement);
@@ -207,43 +195,43 @@ function Network({ groups, selected, hover, hoverRule, onHover, onPick }: {
   });
 
   return (
-    <MapCamera selected={selected} hover={hover} onHover={onHover}>
-      <svg ref={svg} viewBox="0 0 600 500" role="group" aria-label="Rules and findings. Connections show shared files or provisions. Use arrow keys to explore and Enter to select.">
-        <path className="audit-rim" d={rim} />
-        <g className="audit-net" style={{ transform: `scale(${pin ? pinnedScale : 1})` }}>
+    <MapCamera hover={hover} onHover={onHover}>
+      <svg ref={svg} viewBox="0 0 600 600" role="group" aria-label="Rules and findings. Connections show shared files or provisions. Use arrow keys to explore and Enter to select.">
+        <g className="audit-field" aria-hidden="true">
+          {field.map((path, i) => <path key={i} d={path} opacity={.28 + i * .2} />)}
+        </g>
+        <g>
           <path className="audit-links-path" d={graph.links} />
           <path className="audit-file-links" d={graph.fileLinks} />
           {graph.hubs.map(({ id, hits, hub, dots, size, label, spokes }, i) => (
-            <g key={id} className="audit-cluster" data-active={id === focus} data-dim={!!focus && id !== focus}
-              style={{ animationDelay: `${Math.min(i, 7) * 45}ms` }}>
+            <g key={id} className="audit-cluster" data-active={id === focus} data-dim={!!(hover || hoverRule) && id !== focus}
+              style={{ animationDelay: `${Math.min(i, 7) * 34}ms` }}>
               <path className="audit-spokes" d={spokes} />
               {selected?.rule_id === id && <g className="audit-signal">
                 {dots.map(dot => <line key={dot.finding.id} x1={hub.x} y1={hub.y} x2={dot.x} y2={dot.y} pathLength="1" />)}
               </g>}
               <g className="audit-hub" transform={`translate(${hub.x} ${hub.y})`} {...input(hits[0], true)}>
                 <circle r={size + 7} /><circle r={size + 3} /><circle r={size} />
-                {label && (i < 5 || id === focus) && <text y={label} dominantBaseline="central" textAnchor="middle">{id.replace(/^DPDP-/, "")}</text>}
+                {label && id === focus && <text y={label} dominantBaseline="central" textAnchor="middle">{id.replace(/^DPDP-/, "")}</text>}
               </g>
               {dots.map(({ finding, x, y }) => (
                 <g key={finding.id} className="audit-dot" transform={`translate(${x} ${y})`}
                   aria-pressed={selected === finding} {...input(finding, false)}>
-                  <circle r={dots.length > 85 ? 5 : 9} />
+                  <circle r={dots.length > 85 ? 4.8 : 7.5} />
                   <circle r={finding.confidence === "high" ? 3.3 : 2.6} />
                 </g>
               ))}
             </g>
           ))}
         </g>
-        {pin && <ProvisionFan key={pin.finding.id} dot={pin} finding={pin.finding} />}
       </svg>
     </MapCamera>
   );
 }
 
 // Camera updates during drags leave the SVG tree intact.
-function MapCamera({ children, selected, hover, onHover }: {
+function MapCamera({ children, hover, onHover }: {
   children: ReactNode;
-  selected?: Finding;
   hover?: Finding;
   onHover: (f?: Finding) => void;
 }) {
@@ -251,10 +239,6 @@ function MapCamera({ children, selected, hover, onHover }: {
   const drag = useRef<Point | null>(null);
   const reduced = useReducedMotion();
   const tool = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    // Bring off-screen selections from the rule rail back into the viewport.
-    if (selected) setCamera(cameraHome);
-  }, [selected]);
 
   function move(e: PointerEvent<HTMLDivElement>) {
     const { clientX, clientY, currentTarget: target } = e;
@@ -308,24 +292,4 @@ function MapCamera({ children, selected, hover, onHover }: {
       <button aria-label="Reset map" onClick={() => setCamera(cameraHome)}><Crosshair /></button>
     </div>
   </>;
-}
-
-// Match the scaled network's coordinates, then fan out to the selected finding's legal references.
-function ProvisionFan({ dot, finding }: { dot: Point; finding: Finding }) {
-  const refs = provisionsOf(finding);
-  const x = dot.x * pinnedScale, y = 250 + (dot.y - 250) * pinnedScale;
-  const top = 250 - (refs.length - 1) * 19;
-  return (
-    <g className="audit-fan" aria-hidden>
-      <text x="473" y={top - 28}>Provisions</text>
-      {refs.map((ref, i) => {
-        const to = top + i * 38;
-        return <g key={ref}>
-          <path d={`M${x} ${y} C${x + 70} ${y}, 410 ${to}, 470 ${to}`} pathLength="1" />
-          <circle cx="470" cy={to} r="3.5" />
-          <text x="482" y={to} dominantBaseline="central">{ref}</text>
-        </g>;
-      })}
-    </g>
-  );
 }

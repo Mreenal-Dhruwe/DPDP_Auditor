@@ -10,6 +10,7 @@ import { compareProvisions, countBy, formatDate, SEVERITY_LABEL } from "../lib/f
 import { STATUSES, useReviews } from "../lib/reviews";
 import { SEVERITIES } from "../types/contract";
 import { scanBase } from "../lib/paths";
+import { isSample } from "../lib/scope";
 import { useScan } from "./ScanLayout";
 
 export function ReportPage() {
@@ -41,7 +42,7 @@ export function ReportPage() {
 
   return (
     <section className="page arrive reportpage">
-      <Heading eyebrow="Report" title="Compliance report" sub="Everything the scan found, mapped to the DPDP Act and Rules, ready to download." />
+      <Heading eyebrow={isSample(scanId) ? "Saved sample · Report" : "Report"} title="Compliance report" sub="Everything the scan found, mapped to the DPDP Act and Rules, ready to download." />
 
       <div className="reporthead">
         <FileChartColumn size={38} aria-hidden="true" />

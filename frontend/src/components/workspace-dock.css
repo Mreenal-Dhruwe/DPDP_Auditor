@@ -18,23 +18,13 @@
   background: var(--bg);
 }
 
-.workspace-dock[data-open] { padding-block-end: 26px; }
+.workspace-dock[data-open] { padding-block-end: 12px; }
 
 .dock-header {
   display: flex;
   align-items: center;
   min-height: var(--workspace-header-height);
-  padding: max(16px, env(safe-area-inset-top)) var(--dock-gutter) 16px clamp(22px, 3.8vw, 75px);
-}
-
-.dock-header > .crumb {
-  overflow: hidden;
-  white-space: nowrap;
-  margin-inline-end: 8px;
-}
-
-@media (min-width: 761px) {
-  .workspace-dock[data-open] .crumb { margin-inline-end: 16px; }
+  padding: max(8px, env(safe-area-inset-top)) var(--dock-gutter) 4px 12px;
 }
 
 .dock-capsule {
@@ -66,6 +56,8 @@
   inset: 0;
   clip-path: inset(0 0 0 var(--dock-cut) round 999px);
 }
+
+.workspace-dock:not([data-open]) .dock-shell { opacity: 0; }
 
 .dock-shell::before {
   background: #ffffff1c;
@@ -226,14 +218,6 @@
 .workspace-dock[data-open] .dock-orb:is(:hover, :focus-visible) .dock-tip { opacity: 1; }
 .workspace-dock[data-open] .dock-orb:is(:hover, :focus-visible) .dock-glyph { translate: 0 calc(var(--dock-size) * -.18); }
 
-@media (max-width: 760px) {
-  .dock-header { padding-inline-start: 16px; }
-}
-
-@media (max-width: 540px) {
-  .workspace-dock[data-open] .dock-header > .crumb { visibility: hidden; }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .workspace-dock { transition: padding-block-end 0s 350ms; }
   .workspace-dock[data-open] { transition-delay: 0s; }
@@ -241,6 +225,7 @@
   .workspace-dock[data-open] .dock-capsule { transition-delay: 0s; }
   .dock-shell::before,
   .dock-shell::after { transition: clip-path 350ms cubic-bezier(.55, .03, .32, 1); }
+  .dock-shell { transition: opacity 240ms var(--ease-out); }
   .workspace-dock[data-open] .dock-shell::before,
   .workspace-dock[data-open] .dock-shell::after { transition-timing-function: cubic-bezier(.28, .76, .24, 1); }
   .dock-bars i { transition: transform 230ms var(--ease-out), opacity 130ms linear; }
@@ -265,8 +250,4 @@
     transition: opacity 150ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
   }
 
-  @media (max-width: 540px) {
-    .dock-header > .crumb { transition: visibility 0s 350ms; }
-    .workspace-dock[data-open] .dock-header > .crumb { transition-delay: 0s; }
-  }
 }
