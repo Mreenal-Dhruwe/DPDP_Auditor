@@ -1,6 +1,6 @@
 // Both report routes share this workspace. The URL keeps filters, presentation and selection.
 import { ArrowRight, ArrowUpRight, Columns3, FileChartColumn, Fingerprint, ListChecks, ShieldCheck } from "lucide-react";
-import { memo, useCallback, useEffect, useMemo, useRef } from "react";
+import { memo, useCallback, useMemo, useRef } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { FindingFilters, FindingsTable } from "../components/FindingsTable";
 import { ProvisionChart } from "../components/ProvisionChart";
@@ -17,7 +17,6 @@ import { FindingMap } from "./overview/FindingMap";
 import { FindingInspector } from "./overview/FindingInspector";
 import { AnalyticsCard, AnalyticsDial, CountUp } from "./overview/AnalyticsMotion";
 import { useOverviewReducedMotion } from "./overview/useOverviewReducedMotion";
-import evidenceLandscape from "./overview/evidence-landscape.jpg";
 import "./overview/overview.css";
 
 const KIND_LABEL: Record<string, string> = {
@@ -34,12 +33,6 @@ const Results = memo(FindingsTable);
 const FiltersBar = memo(FindingFilters);
 
 export function Overview() {
-  useEffect(() => {
-    // Decode ahead of the first inspection, so the click only has to present it.
-    const landscape = new Image();
-    landscape.src = evidenceLandscape;
-    void landscape.decode().catch(() => { /* the dialog also has a solid background */ });
-  }, []);
   const { scanId, report } = useScan();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();

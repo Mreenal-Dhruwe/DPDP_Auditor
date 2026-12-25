@@ -46,9 +46,11 @@ export function useMapSpin(graph: NetworkLayout, paused: boolean, reduced: boole
     const speed = length(state.speed);
     state.speed = coast ? scaled(state.speed, 230 / Math.max(230, speed)) : still();
     state.flickUntil = 0;
-    if (coast && speed > 65) {
+    if (coast && speed > 0) {
       // A decisive swipe sets the new axis until the next random turn.
-      state.drift = scaled(state.speed, 11 / length(state.speed));
+      const direction = scaled(state.speed, 1 / length(state.speed));
+      state.drift = scaled(direction, 11);
+      state.speed = scaled(direction, Math.max(38, length(state.speed)));
       state.turnAt = now + 12000;
       state.flickUntil = now + 1000;
       state.idleAfter = now;
@@ -63,9 +65,8 @@ export function useMapSpin(graph: NetworkLayout, paused: boolean, reduced: boole
     motion.current.draw?.(motion.current.pose);
   }
 
-  function holdForPointer(force = false) {
+  function holdForPointer() {
     const state = motion.current;
-    if (!force && performance.now() < state.flickUntil) return;
     state.flickUntil = 0;
     state.idleAfter = Math.max(state.idleAfter, performance.now() + 700);
     state.speed = still();
@@ -97,11 +98,12 @@ export function useMapSpin(graph: NetworkLayout, paused: boolean, reduced: boole
       previous = time;
       if (!state.dragging && time >= state.turnAt) {
         const axis = { x: Math.random() - .5, y: Math.random() - .5, z: (Math.random() - .5) * .58 };
+        state.flickUntil = 0;
         state.drift = scaled(axis, (5 + Math.random() * 4) / (length(axis) || 1));
         state.turnAt = time + 12000;
       }
       if (!state.dragging) {
-        const coasting = time < state.idleAfter || (zoomed && time > state.flickUntil);
+        const coasting = time < state.idleAfter || (zoomed && !state.flickUntil);
         blend(state.speed, coasting ? still() : state.drift, 1 - Math.exp(-elapsed * (coasting ? 2.7 : time < state.flickUntil ? 2.3 : 1.8)));
         rotate(state.speed, elapsed);
       }

@@ -107,7 +107,7 @@ export function LiquidGlassSheet({ open, onClose, children }: {
   return (
     <>
       <div className="audit-glass-scrim" data-open={open} aria-hidden="true" onClick={onClose} />
-      <div className="audit-forest" data-open={open} aria-hidden="true" />
+      <div className="audit-landscape" data-open={open} aria-hidden="true" />
       <aside ref={sheet} id="audit-rules" onKeyDown={navigate} className="audit-rail audit-glass-sheet" data-open={open} inert={!open}
         aria-label="Matched rules">
         <div className="audit-glass-material" aria-hidden="true" />

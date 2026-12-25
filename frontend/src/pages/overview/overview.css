@@ -237,12 +237,12 @@
 .audit-hub circle:nth-child(2) { fill: #242528; stroke: #ffffff27; }
 .audit-hub circle:nth-child(3) { fill: #c9cacc; }
 .audit-dot circle:last-child { fill: #e0e0e1; }
-.audit-dot:is(:hover, :focus-visible, [aria-pressed=true]) circle:first-child {
+.audit-dot:is([data-dwell], :focus-visible, [aria-pressed=true]) circle:first-child {
   fill: #ffffff26;
   stroke: #f1f1f4;
   scale: 1.25;
 }
-.audit-dot:is(:hover, :focus-visible, [aria-pressed=true]) circle:last-child,
+.audit-dot:is([data-dwell], :focus-visible, [aria-pressed=true]) circle:last-child,
 .audit-cluster[data-active=true] .audit-hub circle:nth-child(3) { fill: white; scale: 1.25; }
 .audit-cluster[data-active=true] .audit-hub circle:first-child { scale: 1.4; fill: #ffffff24; }
 .audit-hub text {
@@ -513,7 +513,7 @@ html:has(.audit-inspector[open]) { overflow: hidden; }
   border: 1px solid #ffffff2b;
   isolation: isolate;
   position: relative;
-  background: linear-gradient(155deg, #202020, #111 62%);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--scene-tint) 14%, #14171d), #101216 70%);
   box-shadow: inset 0 1px #ffffff0f, 0 28px 100px #0009;
 }
 .audit-dialog-frame::before {
@@ -523,8 +523,8 @@ html:has(.audit-inspector[open]) { overflow: hidden; }
   pointer-events: none;
   /* A fixed light layer cannot expose a moving edge at either extreme. */
   inset: 0;
-  background: radial-gradient(ellipse at 25% 60%, #ffffff20, transparent 53%),
-    radial-gradient(ellipse at 63% 16%, #ffffff12, transparent 35%);
+  background: radial-gradient(ellipse at 25% 60%, color-mix(in srgb, var(--scene-tint) 16%, transparent), transparent 53%),
+    radial-gradient(ellipse at 63% 16%, color-mix(in srgb, var(--scene-tint) 11%, transparent), transparent 35%);
 }
 .audit-detail-tools {
   padding: 9px var(--dialog-inset);
@@ -585,11 +585,11 @@ html:has(.audit-inspector[open]) { overflow: hidden; }
   position: absolute;
   z-index: -1;
   inset: -6%;
-  background: linear-gradient(180deg, #0000, #000a), url("./evidence-landscape.jpg") center 36% / cover, #111;
+  background: linear-gradient(180deg, #0000, #000a), var(--scene-image) center 36% / cover, #111;
 
 }
 .audit-evidence {
-  background: #0e131bee;
+  background: color-mix(in srgb, var(--scene-tint) 5%, #0b1018ed);
   border: 1px solid #ffffff1d;
   border-radius: 9px;
   box-shadow: 0 8px 32px #0005;

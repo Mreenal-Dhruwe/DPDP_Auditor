@@ -1,5 +1,5 @@
 import { ArrowUpRight, ChevronLeft, ChevronRight, CircleCheck, CodeXml, Download, FileCode2, X } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import { CodeViewer } from "../../components/CodeViewer";
 import { ExportButtons } from "../../components/ExportButtons";
@@ -11,6 +11,27 @@ import { ToastProvider } from "../../lib/toast";
 import type { Finding } from "../../types/contract";
 import { useScan } from "../ScanLayout";
 
+import alpine from "./alpine.jpg";
+import evergreen from "./evergreen.jpg";
+import aurora from "./aurora.jpg";
+import dusk from "./evidence-landscape.jpg";
+
+const scenes = [
+  { image: alpine, tint: "#83baff" },
+  { image: evergreen, tint: "#60c7ae" },
+  { image: aurora, tint: "#ac92ff" },
+  { image: dusk, tint: "#ee987d" },
+];
+
+function shuffleScenes() {
+  const deck = [...scenes];
+  for (let i = deck.length - 1; i > 0; i--) {
+    const other = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[other]] = [deck[other], deck[i]];
+  }
+  return deck;
+}
+
 export function FindingInspector({ findings, index, onChange, onClose }: {
   findings: Finding[];
   index: number;
@@ -18,6 +39,17 @@ export function FindingInspector({ findings, index, onChange, onClose }: {
   onClose: () => void;
 }) {
   const { scanId, report } = useScan();
+  // Assign against the complete report so filtering never changes a finding's scene.
+  const [deck] = useState(shuffleScenes);
+  const backgrounds = useMemo(() => new Map(report.findings.map((item, i) =>
+    [item.id, deck[i % deck.length]])), [deck, report]);
+  useEffect(() => {
+    for (const scene of deck) {
+      const image = new Image();
+      image.src = scene.image;
+      void image.decode().catch(() => { /* the dialog has a solid fallback */ });
+    }
+  }, [deck]);
   const dialog = useRef<HTMLDialogElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -41,6 +73,7 @@ export function FindingInspector({ findings, index, onChange, onClose }: {
   }, [current]);
 
   const f = current ?? last?.finding;
+  const scene = f && backgrounds.get(f.id);
   const page = current ? index : last?.index ?? -1;
   function dismiss() {
     if (!dialog.current?.open) return;
@@ -53,7 +86,9 @@ export function FindingInspector({ findings, index, onChange, onClose }: {
       onCancel={event => { event.preventDefault(); dismiss(); }}
       onClick={event => { if (event.target === event.currentTarget) dismiss(); }}>
       <ToastProvider>
-        <div className="audit-dialog-frame">
+        <div className="audit-dialog-frame" style={scene ? {
+          "--scene-image": `url("${scene.image}")`, "--scene-tint": scene.tint,
+        } as CSSProperties : undefined}>
           <header className="between audit-detail-tools">
             <div className="audit-pager tabular">
               <button className="icon-btn" aria-label="Previous finding" disabled={page <= 0} onClick={() => onChange(findings[index - 1])}><ChevronLeft /></button>

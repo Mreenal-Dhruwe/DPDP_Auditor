@@ -296,7 +296,7 @@ function Network({ groups, selected, hover, hoverRule, inspecting, panelOpen, on
     const rect = target.getBoundingClientRect();
     const x = clientX - rect.left, y = clientY - rect.top;
     const drag = gesture.current;
-    if (drag && drag.id === e.pointerId && (drag.moved || Math.hypot(clientX - drag.start.x, clientY - drag.start.y) > 6)) {
+    if (drag && drag.id === e.pointerId && (drag.moved || Math.hypot(clientX - drag.start.x, clientY - drag.start.y) > 3)) {
       if (!drag.moved) {
         drag.moved = true;
         target.setPointerCapture(e.pointerId);
@@ -320,7 +320,6 @@ function Network({ groups, selected, hover, hoverRule, inspecting, panelOpen, on
       tool.current.style.transform = `translate(${Math.max(4, Math.min(x + 14, rect.width - 194))}px, ${y < 80 ? y + 16 : y - 74}px)`;
     }
     if (!reduced && e.pointerType === "mouse" && !drag) {
-      spin.holdForPointer();
       target.style.setProperty("--look-x", `${(x / rect.width - .5) * 12}px`);
       target.style.setProperty("--look-y", `${(y / rect.height - .5) * 10}px`);
     }
@@ -333,7 +332,7 @@ function Network({ groups, selected, hover, hoverRule, inspecting, panelOpen, on
     const center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
     if (camera.zoom === 1 && Math.hypot(start.x - center.x, start.y - center.y) > Math.min(rect.width, rect.height) / 2 + 18) return;
     gesture.current = { id: e.pointerId, start, last: start, time: e.timeStamp, moved: false };
-    spin.holdForPointer(true);
+    spin.holdForPointer();
     e.currentTarget.dataset.holding = "true";
   }
 
@@ -401,6 +400,41 @@ const MapNodes = memo(function MapNodes({ svg, graph, onHover, onPick, onRule }:
   onPick: PickFinding;
   onRule: (rule: string) => void;
 }) {
+  // Only real mouse motion over a target can arm a dwell. A rotating node
+  // passing underneath a parked cursor must never capture the globe.
+  const timer = useRef<number | undefined>(undefined);
+  const lit = useRef<SVGGElement | null>(null);
+  const clear = useCallback(() => {
+    window.clearTimeout(timer.current);
+    if (lit.current) {
+      delete lit.current.dataset.dwell;
+      lit.current = null;
+      onHover();
+    }
+  }, [onHover]);
+
+  useLayoutEffect(() => {
+    const root = svg.current!;
+    root.addEventListener("wheel", clear);
+    return () => {
+      root.removeEventListener("wheel", clear);
+      window.clearTimeout(timer.current);
+    };
+  }, [svg, clear]);
+
+  function dwell(event: PointerEvent<SVGGElement>, finding: Finding) {
+    const node = event.currentTarget;
+    if (event.pointerType !== "mouse" || event.buttons || lit.current === node) return;
+    clear();
+    const { clientX, clientY } = event;
+    timer.current = window.setTimeout(() => {
+      if (!node.contains(document.elementFromPoint(clientX, clientY))) return;
+      lit.current = node;
+      node.dataset.dwell = "true";
+      onHover(finding);
+    }, 180);
+  }
+
   const activate = (finding: Finding, hub: boolean) => hub ? onRule(finding.rule_id) : onPick(finding);
 
   // Roving focus keeps keyboard traversal short even on large scans.
@@ -408,8 +442,9 @@ const MapNodes = memo(function MapNodes({ svg, graph, onHover, onPick, onRule }:
     role: "button",
     tabIndex: !hub && finding === graph.hubs[0].hits[0] ? 0 : -1,
     "aria-label": hub ? `Preview rule ${finding.rule_id}` : `${finding.rule_id}, ${finding.title}, ${describeLocation(finding)}`,
-    onPointerMove: (e: PointerEvent) => { if (e.pointerType === "mouse" && !e.buttons) onHover(finding); },
-    onPointerLeave: () => onHover(),
+    onPointerMove: (e: PointerEvent<SVGGElement>) => dwell(e, finding),
+    onPointerDown: clear,
+    onPointerLeave: clear,
     onClick: () => activate(finding, hub),
     onKeyDown: (e: React.KeyboardEvent) => {
       if (e.key === "Enter" || e.key === " ") {

@@ -25,33 +25,33 @@
 .audit-map .audit-map-actions button[aria-controls="audit-rules"]:is(:hover, [aria-expanded=true]) { background: #ffffff24; }
 .audit-map-actions button[aria-controls="audit-rules"]:active { transform: scale(.94); }
 
-/* Same forest and crop as the supplied Liquid Glass Sheet. Keep the image
+/* Keep the landscape
    outside the translating lens so the backdrop samples real scenery. */
 .audit-map {
-  --forest-width: min(402px, 100%);
-  --forest-height: min(570px, calc(100% - 119px));
-  --forest-top: 58px;
-  --forest-sky: min(144px, 22%);
+  --landscape-width: min(402px, 100%);
+  --landscape-height: min(570px, calc(100% - 119px));
+  --landscape-top: 58px;
+  --landscape-sky: min(144px, 22%);
 }
-.audit-forest {
+.audit-landscape {
   position: absolute;
   z-index: 2;
   pointer-events: none;
   right: 0;
-  top: var(--forest-top);
-  width: var(--forest-width);
-  height: var(--forest-height);
+  top: var(--landscape-top);
+  width: var(--landscape-width);
+  height: var(--landscape-height);
   border-radius: 26px;
-  background: linear-gradient(#0004, #0005), url("./sheet-forest.jpg") center / cover;
+  background: linear-gradient(#0000, #0004), url("./sheet-slate.jpg") center / cover;
   opacity: 0;
   transition: opacity 150ms var(--ease-out);
 }
-.audit-forest[data-open=true] { opacity: 1; transition-duration: 250ms; }
+.audit-landscape[data-open=true] { opacity: 1; transition-duration: 250ms; }
 .audit-map .audit-rail.audit-glass-sheet {
   --stage-fg: white;
-  --stage-muted: #fff4e8;
-  text-shadow: 0 1px 4px #291406bf;
-  top: calc(var(--forest-top) + var(--forest-sky));
+  --stage-muted: #e4e5ea;
+  text-shadow: 0 1px 4px #000a;
+  top: calc(var(--landscape-top) + var(--landscape-sky));
   right: 9px;
   --stage-surface: #1a1a1a;
   --stage-border: #ffffff24;
@@ -63,8 +63,8 @@
      would only sample the transparent surface of the sheet. */
   backdrop-filter: blur(3px) saturate(160%);
   will-change: transform, opacity;
-  width: calc(var(--forest-width) - 18px);
-  height: calc(var(--forest-height) - var(--forest-sky) - 9px);
+  width: calc(var(--landscape-width) - 18px);
+  height: calc(var(--landscape-height) - var(--landscape-sky) - 9px);
   padding: 0 9px 10px;
   color: var(--stage-fg);
   border-radius: 28px;
@@ -88,7 +88,7 @@
   overflow: hidden;
   border-radius: inherit;
   corner-shape: squircle;
-  background: var(--sheet-reflections, none) center / 100% 100%, linear-gradient(#0002, #1807004d), rgb(255 255 255 / 8%);
+  background: var(--sheet-reflections, none) center / 100% 100%, linear-gradient(#0002, #0c0c104d), rgb(255 255 255 / 8%);
   box-shadow: inset 1.5px 1.5px 1px -.5px #ffffff30, inset -1px -1px 1px #ffffff12,
     inset 0 0 0 1px #ffffff24, 0 0 0 .5px #ffffff38, 0 18px 40px #0004;
 }
@@ -164,7 +164,7 @@
   border-radius: 16px;
   transition: background 200ms;
 }
-.audit-rule[data-expanded=true] { background: #220c003b; }
+.audit-rule[data-expanded=true] { background: #08091045; }
 .audit-glass-sheet .icon-btn { color: white; }
 .audit-glass-sheet button { text-shadow: inherit; }
 .audit-rule .audit-fold { transition-duration: 300ms, 180ms; }
@@ -203,7 +203,7 @@
 .audit-rule-info button:hover svg:last-child { transform: translate(2px, -1px); }
 
 @media (max-width: 760px) {
-  .audit-map { --forest-top: 43px; --forest-height: calc(100% - 102px); --forest-sky: 12%; }
+  .audit-map { --landscape-top: 43px; --landscape-height: calc(100% - 102px); --landscape-sky: 12%; }
   .audit-rule-toggle { gap: 7px; padding: 7px 8px; min-height: 62px; }
   .audit-rule-info .between { padding: 6px 0; }
   .audit-rule-info p { margin: 7px 0; }
